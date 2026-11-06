@@ -59,6 +59,7 @@ yabai -m rule --add label="Home" app="^(Home( Assistant)?)$" manage=off
 
 # ── Hardware control ──────────────────────────────────────────────────────────
 yabai -m rule --add label="Hardware control" app="^((Elgato )?(Wave Link|Stream Deck))$" manage=off
+yabai -m rule --add label="Meta Quest" app="^Meta Quest Virtual Display$" manage=off
 
 # ── Dev tools ─────────────────────────────────────────────────────────────────
 yabai -m rule --add label="Dev tools" app="^(DBeaver|Docker Desktop|Postman)$" manage=off

@@ -99,6 +99,12 @@ Describe 'brew-drift integration (brew-drift/setup.sh)'
       The contents of file "$PLIST" should not include 'RunAtLoad'
     End
 
+    It 'writes a plist that plutil accepts'
+      install_and_lint() { brew_drift_install_reminder && plutil -lint -s "$PLIST"; }
+      When call install_and_lint
+      The status should be success
+    End
+
     It 'loads the agent again, so a changed plist takes effect'
       When call brew_drift_install_reminder
       The status should be success

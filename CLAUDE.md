@@ -32,6 +32,8 @@ Three rules when a scan fires:
 
 Secrets belong in 1Password and are read at runtime; `xdg_config/harlequin/scripts/hq-sql` is the reference pattern. It also **caches** what it fetched (0600 file; idle TTL 1 h staging, 15 min production; 8 h hard ceiling) so Touch ID does not fire on every agent call — see `docs/adr/0003-hq-sql-credential-cache.md`.
 
+Shell API keys (`GB_API_KEY`, `TYPESAFE_API_KEY`, …) are exported today from `~/.config/.localrc` (outside the repo, sourced by `.zshrc`). A process started outside a shell (launchd) must source it itself; `zsh-setup-scripts/mcp-daemons/run.sh` is the pattern.
+
 ## Installation System
 
 `install-all` runs DotBot → whitelisted installers → services. **New `install.sh` scripts must be added to `allowed_installer_paths` in `install-all` before they'll execute** — otherwise they are skipped with only a `log_skip` line.

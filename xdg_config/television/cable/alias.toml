@@ -1,0 +1,19 @@
+[metadata]
+name = "alias"
+description = "A channel to select from shell aliases"
+
+# Local override of the upstream channel. Upstream runs `$SHELL -ic 'alias'`
+# in the preview, once per selection change. Each interactive zsh grabs the
+# terminal, the kernel sends SIGTTIN, and tv stops ("suspended (tty input)").
+# Fix: run the interactive shell once, detached from the tty (</dev/null),
+# write a cache, and preview from that cache.
+
+[source]
+command = "mkdir -p \"${XDG_CACHE_HOME:-$HOME/.cache}/television\" && zsh -ic 'alias' </dev/null 2>/dev/null | tee \"${XDG_CACHE_HOME:-$HOME/.cache}/television/aliases\""
+output = "{split:=:0}"
+
+[preview]
+command = "awk -v n='{split:=:0}' 'index($0, n \"=\") == 1' \"${XDG_CACHE_HOME:-$HOME/.cache}/television/aliases\""
+
+[ui.preview_panel]
+size = 30

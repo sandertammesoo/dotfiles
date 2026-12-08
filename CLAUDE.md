@@ -30,7 +30,7 @@ Three rules when a scan fires:
 2. Recurring false positives belong in `.gitleaks.toml` as an allowlist (survives line-number changes), not in `.gitleaksignore` (pinned to `commit:path:rule:line`).
 3. `--config`/`GITLEAKS_CONFIG` **override** a repo-local `.gitleaks.toml` — the hook passes the global baseline only when the repo has none. Do not "simplify" that away.
 
-Secrets belong in 1Password and are read at runtime; `xdg_config/harlequin/scripts/hq-sql` is the reference pattern. It also **caches** what it fetched (0600 file; idle TTL 1 h staging, 15 min production; 8 h hard ceiling) so Touch ID does not fire on every agent call — see `docs/adr/0003-hq-sql-credential-cache.md`.
+Secrets belong in 1Password and are read at runtime. Prefer short-lived credentials when the service has them: `xdg_config/harlequin/scripts/hq-sql` logs in to the Fractory databases with a 15-minute IAM token and keeps no secret on disk — see `docs/adr/0004-hq-sql-iam-login.md`.
 
 Shell API keys (`GB_API_KEY`, `TYPESAFE_API_KEY`, …) are exported today from `~/.config/.localrc` (outside the repo, sourced by `.zshrc`). A process started outside a shell (launchd) must source it itself; `zsh-setup-scripts/mcp-daemons/run.sh` is the pattern.
 
@@ -72,7 +72,8 @@ Functions: `log_trace/debug/verbose/info/warn/error/fatal/success/failure/skip/u
 - `.claude/YABAI_MINIMIZE_BUG/` — minimize bug full investigation
 - `.claude/YABAI_SKHD/` — SKHD config reference and fixes
 - `docs/adr/0002-secret-scanning.md` — why gitleaks gates and trufflehog audits
-- `docs/adr/0003-hq-sql-credential-cache.md` — why hq-sql caches 1Password credentials on disk
+- `docs/adr/0003-hq-sql-credential-cache.md` — superseded: the old hq-sql 1Password credential cache
+- `docs/adr/0004-hq-sql-iam-login.md` — why hq-sql logs in with an IAM token
 - `NEW_MACHINE.md` — new machine setup checklist
 
 ## Agent skills

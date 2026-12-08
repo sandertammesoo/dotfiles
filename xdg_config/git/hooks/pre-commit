@@ -99,8 +99,7 @@ cat >&2 <<'MSG'
   If it is a real secret:
     1. Unstage the file and remove the value.
     2. Rotate the credential. Assume it is burned.
-    3. Store it in 1Password and read it at runtime (see hq-sql for the
-       pattern used in this dotfiles repo).
+    3. Store it in 1Password and read it at runtime (op read / op item get).
 
   If it is a false positive, pick the narrowest fix that works:
     * append  # gitleaks:allow  to the offending line

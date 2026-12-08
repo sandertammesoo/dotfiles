@@ -8,7 +8,7 @@ fi
 log_success "hq-sql is installed, setting up Fractory DB helpers"
 
 # Thin TUI wrappers over hq-sql (xdg_config/harlequin/scripts/hq-sql),
-# which owns all connection machinery: 1Password fetch, MagicDNS
+# which owns all connection machinery: IAM token login, MagicDNS
 # resolution, reachability pre-flight, ephemeral 0600 profile, and the
 # staging/production theming. These functions only add the interactive
 # environment signal: inside tmux or herdr, a production session flags

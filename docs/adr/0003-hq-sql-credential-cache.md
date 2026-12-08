@@ -1,5 +1,8 @@
 # hq-sql caches 1Password credentials on disk
 
+**Superseded by [0004](0004-hq-sql-iam-login.md)** on 2026-12-08. `hq-sql` logs in with an IAM token and caches no
+credential.
+
 `hq-sql` reads five connection fields from a 1Password item at every run. The
 1Password desktop app integration authorizes each new **process**, not each
 terminal. Every agent `Bash` call is a new process, so the documented

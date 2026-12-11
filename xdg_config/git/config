@@ -241,3 +241,5 @@
     line-numbers-plus-style = 28
 [init]
 	defaultBranch = main
+[rerere]
+	enabled = true

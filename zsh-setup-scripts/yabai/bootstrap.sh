@@ -296,13 +296,21 @@ else
                 log_fatal "SIP does not appear to be enabled. Please investigate the error message above to determine the cause of the failure to load the scripting addition."
             fi
 
-            log_debug "Checking boot-args for amfi_get_out_of_my_way=1..."
+            # yabai needs only -arm64e_preview_abi (wiki "Disabling System Integrity Protection", src/sa.m).
+            # amfi_get_out_of_my_way=1 is not needed: it makes tccd deny every new permission prompt for non-Apple apps.
+            log_debug "Checking boot-args for -arm64e_preview_abi..."
             run_cmd="nvram -p | grep boot-args"
             log_verbose "Running command: $run_cmd"
             output=$(eval "$run_cmd" 2>&1)
             exit_code=$?  # Capture exit status
             if [ $exit_code -eq 0 ]; then
                 echo "Output: $output" | output_stream VERBOSE
+                if [[ "$output" != *"-arm64e_preview_abi"* ]]; then
+                    log_fatal "boot-args lacks -arm64e_preview_abi, which the scripting addition needs on Apple Silicon. Run: sudo nvram boot-args=\"-arm64e_preview_abi\" and reboot."
+                fi
+                if [[ "$output" == *"amfi_get_out_of_my_way"* ]]; then
+                    log_warn "boot-args sets amfi_get_out_of_my_way. yabai does not need it, and it blocks new macOS permission prompts (microphone, screen recording) for non-Apple apps."
+                fi
             else
                 log_warn "Failed to retrieve boot-args value."
             fi
@@ -318,7 +326,7 @@ else
                 log_warn "Failed to retrieve nvram variables."
             fi
 
-            log_debug "Checking sysctl kern.bootargs for amfi_get_out_of_my_way=1..."
+            log_debug "Checking sysctl kern.bootargs (the boot-args the running kernel booted with)..."
             run_cmd="sysctl kern.bootargs"
             log_verbose "Running command: $run_cmd"
             output=$(eval "$run_cmd" 2>&1)

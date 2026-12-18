@@ -8,6 +8,11 @@
 #   hq-sql staging --json -c "SELECT COUNT(*) FROM orders"
 #   echo "SELECT 1" | hq-sql prod --csv -f -
 #
+# Several -c: each statement runs in its own hsql process (see "run" below).
+# A statement that fails, times out, or (with --jsonl) writes no line is named
+# on stderr as "statement N of M", and hq-sql exits non-zero: hsql's own code
+# (1 query error, 3 connection, 4 timeout) or 5 for "no result line".
+#
 # Single owner of the connection machinery — the hq-staging / hq-prod zsh
 # functions delegate here with --tui. Standalone on purpose: agents and cron
 # jobs run non-interactive shells where zsh functions are not loaded. That
@@ -46,6 +51,7 @@ CA_BUNDLE_URL="https://truststore.pki.rds.amazonaws.com/${REGION}/${REGION}-bund
 
 tmp_config=""
 errfile=""
+outfile=""
 
 err() { print -u2 "hq-sql: $*"; }
 
@@ -58,6 +64,7 @@ dbg() {
 cleanup() {
     [[ -n "$tmp_config" ]] && rm -f "$tmp_config"
     [[ -n "$errfile" ]] && rm -f "$errfile"
+    [[ -n "$outfile" ]] && rm -f "$outfile"
     return 0
 }
 trap cleanup EXIT INT TERM
@@ -239,18 +246,96 @@ if [[ "$tui" == "true" ]]; then
     exit $?
 fi
 
-# Buffer the runner's stderr so that an access-denied error can be explained.
-errfile="$(mktemp "${TMPDIR:-/tmp}/hq-sql-err-XXXXXX")" || exit 1
-"$runner" --config-path "$tmp_config" --profile "fractory-${env_name}" "$@" 2> "$errfile"
-run_status=$?
-[[ -s "$errfile" ]] && cat "$errfile" >&2
+# Runs hsql once with the given arguments. Buffers the runner's stderr so that
+# an access-denied error can be explained. Returns the runner's exit status.
+run_runner() {
+    local run_status
+    "$runner" --config-path "$tmp_config" --profile "fractory-${env_name}" "$@" 2> "$errfile"
+    run_status=$?
+    [[ -s "$errfile" ]] && cat "$errfile" >&2
 
-# IAM lets every member of the developers group log in, but MySQL refuses a
-# user that no admin created. The pattern names the MySQL access-denied
-# error, not a bare 1045, which a query text can contain.
-if (( run_status != 0 )) && grep -qiE 'access denied for user|\(28000\)' "$errfile"; then
-    err "MySQL refused ${db_user} on ${instance}. If no admin created that MySQL user, ask one"
-    err "(aws repo README → \"Local api runs against a stage\")."
+    # IAM lets every member of the developers group log in, but MySQL refuses a
+    # user that no admin created. The pattern names the MySQL access-denied
+    # error, not a bare 1045, which a query text can contain.
+    if (( run_status != 0 )) && grep -qiE 'access denied for user|\(28000\)' "$errfile"; then
+        err "MySQL refused ${db_user} on ${instance}. If no admin created that MySQL user, ask one"
+        err "(aws repo README → \"Local api runs against a stage\")."
+    fi
+    return $run_status
+}
+
+errfile="$(mktemp "${TMPDIR:-/tmp}/hq-sql-err-XXXXXX")" || exit 1
+
+# More than one -c: run each statement in its own hsql process.
+# hsql executes every statement before it fetches any, and each unfetched
+# result set holds one connection of the MySQL adapter's pool (5 by default).
+# On an exhausted pool the adapter returns "no result set" and no error, so
+# statement 6 and later disappeared with exit 0. One process per -c uses one
+# connection per process. The output bytes are the same: hsql writes result
+# sets one after the other with no separator.
+# Only for formats that hold more than one result set (table and the other
+# layouts, jsonl, ndjson, none); hsql refuses several result sets in csv/json.
+# Not with -f (hq-sql cannot split it) or --result (it selects across statements).
+stmts=()
+rest=()
+split_ok=true
+format_name="table"
+to_file=false
+while (( $# > 0 )); do
+    case "$1" in
+        -c|--command) stmts+=("${2-}"); (( $# >= 2 )) && shift 2 || shift ;;
+        --command=*) stmts+=("${1#--command=}"); shift ;;
+        -f|--file|--file=*|--result|--result=*) split_ok=false; rest+=("$1"); shift ;;
+        -o|--output|--output=*) to_file=true; rest+=("$1"); shift ;;
+        --format) format_name="${2-}"; rest+=("$1" "${2-}"); (( $# >= 2 )) && shift 2 || shift ;;
+        --format=*) format_name="${1#--format=}"; rest+=("$1"); shift ;;
+        --csv|--json|--jsonl|--markdown) format_name="${1#--}"; rest+=("$1"); shift ;;
+        -x|--vertical) format_name="vertical"; rest+=("$1"); shift ;;
+        *) rest+=("$1"); shift ;;
+    esac
+done
+case "$format_name" in
+    table|markdown|md|vertical|jsonl|ndjson|none) ;;
+    *) split_ok=false ;;
+esac
+
+if [[ "$split_ok" != "true" ]] || (( ${#stmts} < 2 )); then
+    args=("${rest[@]}")
+    for c in "${stmts[@]}"; do args+=(-c "$c"); done
+    run_runner "${args[@]}"
+    exit $?
 fi
 
-exit $run_status
+# With jsonl, the rows are a statement's only output. A statement that writes
+# no line (no rows, no result set, or dropped) is reported: a reader of the
+# lines cannot tell it from a missing one.
+check_empty=false
+if [[ "$format_name" == "jsonl" || "$format_name" == "ndjson" ]] && [[ "$to_file" != "true" ]]; then
+    check_empty=true
+fi
+
+outfile="$(mktemp "${TMPDIR:-/tmp}/hq-sql-out-XXXXXX")" || exit 1
+total=${#stmts}
+final_status=0
+i=0
+for c in "${stmts[@]}"; do
+    (( i++ ))
+    run_runner "${rest[@]}" -c "$c" > "$outfile"
+    st=$?
+    cat "$outfile"
+    if (( st != 0 )); then
+        case $st in
+            4) why="timed out" ;;
+            3) why="could not connect" ;;
+            130) why="was interrupted" ;;
+            *) why="failed" ;;
+        esac
+        err "statement ${i} of ${total} ${why} (hsql exit ${st}): ${c[1,120]}"
+        (( final_status == 0 )) && final_status=$st
+        (( st == 130 )) && break
+    elif [[ "$check_empty" == "true" && ! -s "$outfile" ]]; then
+        err "statement ${i} of ${total} returned no result line (no rows or no result set): ${c[1,120]}"
+        (( final_status == 0 )) && final_status=5
+    fi
+done
+exit $final_status

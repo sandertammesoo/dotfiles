@@ -1,0 +1,4 @@
+#!/bin/sh
+hook="$(git rev-parse --git-common-dir)/hooks/commit-msg"
+[ -x "$hook" ] && exec "$hook" "$@"
+exit 0

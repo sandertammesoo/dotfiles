@@ -67,7 +67,7 @@ Temporary Items
 [._]s[a-w][a-z]
 
 # VIM: Commands :cs, :ctags
-tags
+/tags
 cscope.*
 
 # VIM session

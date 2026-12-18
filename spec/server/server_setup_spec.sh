@@ -149,8 +149,7 @@ Describe 'server profile steps (server/setup.sh)'
       The status should be success
       The contents of file "$PLIST" should include "<string>${SERVER_REX_BIN}</string>"
       The contents of file "$PLIST" should include "<string>run</string>"
-      The contents of file "$PLIST" should include "<string>--extra-listen</string>"
-      The contents of file "$PLIST" should include "<string>unix://${SERVER_REX_SHELL_SOCKET}</string>"
+      The contents of file "$PLIST" should not include "--extra-listen"
       The contents of file "$CALLS" should include "bootstrap gui/${UID} ${PLIST}"
       Assert /usr/bin/plutil -lint -s "$PLIST"
     End

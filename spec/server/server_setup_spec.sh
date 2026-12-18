@@ -124,4 +124,33 @@ Describe 'server profile steps (server/setup.sh)'
       The contents of file "$CALLS" should not include "batt limit"
     End
   End
+
+  Describe 'server_install_rex_agent'
+    agent_setup() {
+      export SERVER_LAUNCH_AGENTS_DIR="${TEST_DIR}/LaunchAgents"
+      export SERVER_REX_LOG_DIR="${TEST_DIR}/rex-logs"
+      PLIST="${SERVER_LAUNCH_AGENTS_DIR}/com.sandertammesoo.rex-server.plist"
+      printf '#!/bin/sh\n' > "${TEST_DIR}/bin/rex"
+      chmod +x "${TEST_DIR}/bin/rex"
+      export SERVER_REX_BIN="${TEST_DIR}/bin/rex"
+    }
+    BeforeEach 'agent_setup'
+
+    It 'skips without rex, and writes no agent'
+      export SERVER_REX_BIN=""
+      When call server_install_rex_agent
+      The status should be success
+      The file "$PLIST" should not be exist
+      The contents of file "$CALLS" should not include "bootstrap"
+    End
+
+    It 'writes a valid plist that runs rex server run, and loads it'
+      When call server_install_rex_agent
+      The status should be success
+      The contents of file "$PLIST" should include "<string>${SERVER_REX_BIN}</string>"
+      The contents of file "$PLIST" should include "<string>run</string>"
+      The contents of file "$CALLS" should include "bootstrap gui/${UID} ${PLIST}"
+      Assert /usr/bin/plutil -lint -s "$PLIST"
+    End
+  End
 End

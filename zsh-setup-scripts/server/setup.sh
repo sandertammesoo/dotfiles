@@ -13,6 +13,9 @@
 : ${SERVER_SSHD_CONFIG_DIR:=/etc/ssh/sshd_config.d}
 : ${SERVER_AUTHORIZED_KEYS:=$HOME/.ssh/authorized_keys}
 : ${SERVER_BATTERY_LIMIT:=80}
+: ${SERVER_LAUNCH_AGENTS_DIR:=$HOME/Library/LaunchAgents}
+: ${SERVER_REX_LOG_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/rex}
+SERVER_REX_LABEL="com.sandertammesoo.rex-server"
 
 # Sorts before macOS's 100-macos.conf. sshd keeps the first value it reads
 # for a keyword, so this file wins any conflict.
@@ -210,4 +213,91 @@ server_configure_battery() {
     log_error "batt could not set the limit to ${SERVER_BATTERY_LIMIT}%"
     return 1
   fi
+}
+
+###############################################################################
+# server_rex_plist_content REX_BIN — the LaunchAgent that keeps a Rex server
+# running, so sessions survive a reboot, not only a dropped connection.
+###############################################################################
+server_rex_plist_content() {
+  local rex_bin="$1"
+  # launchd starts jobs with a minimal PATH and no LANG. Terminals that the
+  # server opens run a login shell, which sets its own PATH.
+  print -r -- "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">
+<plist version=\"1.0\">
+<dict>
+  <key>Label</key>
+  <string>${SERVER_REX_LABEL}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>${rex_bin}</string>
+    <string>server</string>
+    <string>run</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>${HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>${SERVER_REX_LOG_DIR}/server.log</string>
+  <key>StandardErrorPath</key>
+  <string>${SERVER_REX_LOG_DIR}/server.log</string>
+</dict>
+</plist>"
+}
+
+###############################################################################
+# server_install_rex_agent — run `rex server run` from a LaunchAgent.
+# `rex server install` supports only Linux and Windows, so macOS needs this.
+# The server listens on the default socket, /tmp/rex/server.sock, which is
+# where `rex -S ssh://HOST` looks on HOST.
+###############################################################################
+server_install_rex_agent() {
+  local rex_bin="${SERVER_REX_BIN-$(command -v rex)}"
+  if [[ -z "$rex_bin" || ! -x "$rex_bin" ]]; then
+    log_skip "rex is not installed (cask rex-app); skipping the Rex server agent"
+    return 0
+  fi
+
+  local plist="${SERVER_LAUNCH_AGENTS_DIR}/${SERVER_REX_LABEL}.plist"
+  local content="$(server_rex_plist_content "$rex_bin")"
+  local domain="gui/${UID}"
+
+  mkdir -p "$SERVER_LAUNCH_AGENTS_DIR" "$SERVER_REX_LOG_DIR" || return 1
+
+  # A reload restarts the server. Programs in its panes come back by Program
+  # Resume, not as they were, so leave a current, loaded agent alone.
+  if [[ -f "$plist" && "$(<"$plist")" == "$content" ]] \
+    && launchctl print "${domain}/${SERVER_REX_LABEL}" &>/dev/null; then
+    log_verbose "Rex server agent is current and loaded"
+    return 0
+  fi
+
+  print -r -- "$content" > "$plist" || return 1
+
+  # Over SSH with nobody logged in there is no GUI domain. launchd loads the
+  # plist from ~/Library/LaunchAgents at the next GUI login.
+  if ! launchctl print "$domain" &>/dev/null; then
+    log_warn "No GUI session; the Rex server starts at the next login: ${plist}"
+    return 0
+  fi
+  # bootout fails when the agent is not loaded; that is expected. It
+  # finishes asynchronously, so try bootstrap once more after a second.
+  launchctl bootout "${domain}/${SERVER_REX_LABEL}" &>/dev/null
+  if ! launchctl bootstrap "$domain" "$plist" 2>/dev/null \
+    && ! { sleep 1; launchctl bootstrap "$domain" "$plist"; }; then
+    log_error "launchctl could not load ${plist}"
+    return 1
+  fi
+  log_success "Rex server runs from launchd (${SERVER_REX_LABEL})"
 }

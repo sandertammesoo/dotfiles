@@ -30,7 +30,7 @@ if (( ${+opts[-h]} )) || (( ${+opts[--help]} )); then
   echo "Steps, in order:"
   echo "  1. Homebrew, then DotBot links (./run-dotbot)"
   echo "  2. brewfiles/server.Brewfile, brew-drift local config (profile server)"
-  echo "  3. Hostname, power (no sleep), key-only sshd, Tailscale, battery limit"
+  echo "  3. Hostname, power (no sleep), key-only sshd, Tailscale, battery limit, Rex server agent"
   echo "  4. mise (from mise.run) and its runtimes"
   echo ""
   echo "Options:"
@@ -169,6 +169,7 @@ else
   run_step "SSH hardening" server_harden_sshd
   run_step "Tailscale" server_configure_tailscale
   run_step "Battery charge limit" server_configure_battery
+  run_step "Rex server agent" server_install_rex_agent
 fi
 
 # 4. Language runtimes — owned by mise (docs/adr/0001)

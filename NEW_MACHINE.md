@@ -45,6 +45,9 @@ Then, in an SSH session on the server:
     - pmset: no sleep, lid close ignored, display off after 1 min
     - sshd: key-only login (`/etc/ssh/sshd_config.d/050-server.conf`)
     - tailscale and batt as root services; battery capped at 80%
+    - Rex server as a LaunchAgent (`com.sandertammesoo.rex-server`), so
+      sessions survive a reboot. Connect from a client with
+      `rex hosts add <host> ssh://<host>`.
     - mise from `mise.run` (to `~/.local/bin/mise`), then `mise install`
     - `~/.config/brew-drift/config.toml` with profile `server`. There is no
       weekly reminder on a server: run `brew-drift status` over SSH.

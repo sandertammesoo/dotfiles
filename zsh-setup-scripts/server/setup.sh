@@ -15,7 +15,7 @@
 : ${SERVER_BATTERY_LIMIT:=80}
 : ${SERVER_LAUNCH_AGENTS_DIR:=$HOME/Library/LaunchAgents}
 : ${SERVER_REX_LOG_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/rex}
-: ${SERVER_REX_SHELL_SOCKET:=${XDG_RUNTIME_DIR:-/tmp}/rex/server.sock}
+: ${SERVER_REX_SHELL_SOCKET:=/tmp/rex/server.sock}
 SERVER_REX_LABEL="com.sandertammesoo.rex-server"
 
 # Sorts before macOS's 100-macos.conf. sshd keeps the first value it reads
@@ -263,11 +263,12 @@ server_rex_plist_content() {
 # server_install_rex_agent — run `rex server run` from a LaunchAgent.
 # `rex server install` supports only Linux and Windows, so macOS needs this.
 #
-# Two sockets. launchd sets no XDG_RUNTIME_DIR, so the primary listener is
-# Rex's macOS default, ~/Library/Application Support/rex/server.sock, where
-# the Rex app looks. .zshenv exports XDG_RUNTIME_DIR=/tmp, so the rex CLI in
-# a shell, and `rex -S ssh://HOST` on HOST, look in $XDG_RUNTIME_DIR/rex.
-# The extra listener serves them.
+# Two sockets. The primary listener is Rex's macOS default,
+# ~/Library/Application Support/rex/server.sock, where the Rex app and the
+# rex CLI look. .zshenv no longer exports XDG_RUNTIME_DIR=/tmp, but a shell
+# or tmux server started before that change still has it and looks in
+# /tmp/rex. The extra listener serves those. Removing it means reloading the
+# agent, which restarts the server.
 ###############################################################################
 server_install_rex_agent() {
   local rex_bin="${SERVER_REX_BIN-$(command -v rex)}"

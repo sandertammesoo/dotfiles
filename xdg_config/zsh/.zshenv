@@ -41,14 +41,20 @@ if [[ -z "$SHELLSPEC_SPECDIR" && -z "$SHELLSPEC_ROOT" && ! "$0" =~ "shellspec" ]
   export_n_log DATA_DIR=".local/share"  
   export_n_log CACHE_DIR=".cache"       
   export_n_log STATE_DIR=".local/state"
-  export_n_log RUNTIME_DIR="/tmp"       
-  export_n_log BIN_DIR=".local/bin"   
+  export_n_log BIN_DIR=".local/bin"
 
   export_n_log XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/$CONFIG_DIR}"
   export_n_log XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/$DATA_DIR}"
   export_n_log XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/$CACHE_DIR}"
   export_n_log XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/$STATE_DIR}"
-  export_n_log XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$RUNTIME_DIR}"
+  # No XDG_RUNTIME_DIR on macOS. The spec wants a private per-user dir, and
+  # macOS has none: the old fallback /tmp is shared, and it sent the rex CLI to
+  # /tmp/rex while Rex.app listens in ~/Library/Application Support/rex.
+  # Unset /tmp inherited from a process that started before this change.
+  # On Linux, systemd-logind sets it to /run/user/$UID.
+  if [[ "$OSTYPE" == darwin* && "${XDG_RUNTIME_DIR:-}" == "/tmp" ]]; then
+    unset XDG_RUNTIME_DIR
+  fi
   export_n_log XDG_BIN_HOME="${XDG_BIN_HOME:-$HOME/$BIN_DIR}"
 
 

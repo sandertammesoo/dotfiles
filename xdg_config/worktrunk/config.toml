@@ -37,6 +37,18 @@
 # # Creates: ~/code/myproject/feature-auth
 worktree-path = "../{{ repo }}.{{ branch | sanitize }}"
 
+# New worktree, in order: start a just-cut branch from the remote default branch when the local one is stale,
+# then link node_modules from a worktree with the same package-lock.json (bin/push-gate needs them).
+[[pre-start]]
+fresh-base = "~/.config/worktrunk/scripts/fresh-base.sh {{ remote }} {{ default_branch }}"
+
+[[pre-start]]
+node-modules = "~/.config/worktrunk/scripts/link-node-modules.sh"
+
+# Removed worktree: stop its Docker stack (api), so that wt remove leaves no containers behind.
+[[pre-remove]]
+stack-down = "~/.config/worktrunk/scripts/stack-down.sh"
+
 [projects]
 
 [projects."github.com/fractorysolutions/fractory-plugins"]

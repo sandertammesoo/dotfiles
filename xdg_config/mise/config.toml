@@ -14,3 +14,6 @@ pipx = "latest"
 # Preserve fnm --use-on-cd / pyenv parity in projects that predate mise:
 # honor .nvmrc/.node-version and .python-version without a mise.toml.
 idiomatic_version_file_enable_tools = ["node", "python"]
+
+[settings.self_update]
+auto = true

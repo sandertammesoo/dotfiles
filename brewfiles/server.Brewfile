@@ -39,6 +39,7 @@ brew "delta"                    # Syntax-highlighting pager for git, diff, and g
 # Sessions — a session survives a dropped SSH connection
 brew "tmux"                     # Terminal multiplexer https://github.com/tmux/tmux
 brew "herdr"                    # Terminal workspace manager for AI coding agents https://herdr.dev/
+cask "rex-app"                 # Rex terminal and multiplexer; includes the rex CLI and Rex Server https://www.superlogical.com/rex
 
 # Monitoring
 brew "htop"                     # Improved top (interactive process viewer) https://htop.dev/

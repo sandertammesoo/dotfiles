@@ -86,6 +86,11 @@ if [[ -z "$SHELLSPEC_SPECDIR" && -z "$SHELLSPEC_ROOT" && ! "$0" =~ "shellspec" ]
 
   # Add directories to PATH (ensure no duplicates)
   paths=(
+    # Homebrew: first, so it ranks below every entry after it. Interactive
+    # shells prepend it again with `brew shellenv` (homebrew/env.zsh). ssh
+    # runs commands in a non-interactive zsh, which reads only this file:
+    # without it, `rex -S ssh://HOST` finds no rex on HOST.
+    "/opt/homebrew/bin"
     "$ZSH/bin"
     "/usr/local/sbin"
     "/usr/local/bin"

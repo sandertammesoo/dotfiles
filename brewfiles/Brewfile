@@ -105,6 +105,7 @@ brew "sandertammesoo/formulae/zunit" # Unit testing framework for zsh https://zu
 
 # Terminal Workspace Management
 brew "herdr"                    # Terminal workspace manager for AI coding agents https://herdr.dev/
+cask "rex-app"                 # Rex terminal and multiplexer; includes the rex CLI and Rex Server https://www.superlogical.com/rex
 brew "worktrunk"                # Git worktree manager for parallel AI agent workflows https://worktrunk.dev
 
 # Documentation & Help

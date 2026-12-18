@@ -37,7 +37,6 @@ brew "lazygit"                  # Simple terminal UI for git commands https://gi
 brew "delta"                    # Syntax-highlighting pager for git, diff, and grep output https://github.com/dandavison/delta
 
 # Sessions — a session survives a dropped SSH connection
-brew "tmux"                     # Terminal multiplexer https://github.com/tmux/tmux
 brew "herdr"                    # Terminal workspace manager for AI coding agents https://herdr.dev/
 cask "rex-app"                 # Rex terminal and multiplexer; includes the rex CLI and Rex Server https://www.superlogical.com/rex
 

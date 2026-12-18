@@ -51,14 +51,16 @@ disabled = false
 [username]
 style_user = "bold green"
 style_root = "bold red"
-format = "[$user]($style)"
+format = "[$user ]($style)"
 disabled = false
-# Always show user@host, also outside SSH (Ares and jupiter share this file)
+# Always show "user on host", also outside SSH (Ares and jupiter share this file)
 show_always = true
 
 [hostname]
 ssh_only = false
-format = "[@$hostname](bold yellow) "
+# Over SSH, a peach globe (nf-fa-globe) comes before the host; locally it is empty
+ssh_symbol = "\uf0ac "
+format = "on [$ssh_symbol](bold peach)[$hostname](bold yellow) "
 disabled = false
 
 [localip]

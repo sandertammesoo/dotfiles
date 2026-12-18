@@ -178,6 +178,13 @@
       relink: true
       force: true
       path: "xdg_config/herdr/plugins/config/cloudmanic.herdr-plus/quick-actions/brew-outdated.toml"
+    # rex: link only init.lua — ~/.config/rex also holds the backups that
+    # Rex and its onboarding write (.init.lua.backup, init.lua.bak-*).
+    # force: the first run replaces the real file that onboarding wrote
+    ${XDG_CONFIG_HOME}/rex/init.lua:
+      relink: true
+      force: true
+      path: "xdg_config/rex/init.lua"
     # hunk: link only config.toml — ~/.config/hunk also holds runtime
     # state (state.json) that must not live in the repo
     # yazi: link the three files we own — flavors/ next to them is vendored by

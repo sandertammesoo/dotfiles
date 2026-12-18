@@ -201,6 +201,12 @@
     ${XDG_CONFIG_HOME}/hunk/config.toml:
       relink: true
       path: "xdg_config/hunk/config.toml"
+    ${HOME}/.claude/hooks/statusline-wrapper.sh:
+      relink: true
+      path: "xdg_config/claude/hooks/statusline-wrapper.sh"
+    ${HOME}/.claude/abtop-statusline.sh:
+      relink: true
+      path: "xdg_config/claude/abtop-statusline.sh"
     ${HOME}/.local/bin/hq-sql:
       relink: true
       path: "xdg_config/harlequin/scripts/hq-sql"

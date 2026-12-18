@@ -1,0 +1,16 @@
+#!/usr/bin/env zsh
+# List herdr sessions for the television herdr-sessions channel.
+# Output: one line per session, tab-separated: name, status, space count.
+# Running sessions first, then by name.
+
+herdr session list --json | jq -r '
+  .sessions
+  | sort_by((.running | not), (.name | ascii_downcase))[]
+  | [ .name,
+      (if .running then "running" else "stopped" end),
+      .session_dir
+    ] | @tsv' |
+while IFS=$'\t' read -r name state dir; do
+    spaces="$(jq '.workspaces | length' "$dir/session.json" 2>/dev/null || echo 0)"
+    print -r -- "$name"$'\t'"$state"$'\t'"$spaces"
+done

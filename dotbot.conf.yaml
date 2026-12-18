@@ -222,6 +222,18 @@
     ${HOME}/.local/bin/tv-try-dirs:
       relink: true
       path: "xdg_config/television/scripts/tv-try-dirs"
+    ${HOME}/.local/bin/tv-herdr-sessions:
+      relink: true
+      path: "xdg_config/television/scripts/tv-herdr-sessions"
+    ${HOME}/.local/bin/tv-herdr-session-preview:
+      relink: true
+      path: "xdg_config/television/scripts/tv-herdr-session-preview"
+    ${HOME}/.local/bin/tv-herdr-stop-all:
+      relink: true
+      path: "xdg_config/television/scripts/tv-herdr-stop-all"
+    ${HOME}/.local/bin/tv-herdr-start-all:
+      relink: true
+      path: "xdg_config/television/scripts/tv-herdr-start-all"
     ${HOME}/.local/bin/wl-vol:
       relink: true
       path: "xdg_config/wavelink/scripts/wl-vol"

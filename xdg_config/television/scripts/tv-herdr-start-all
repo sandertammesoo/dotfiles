@@ -1,0 +1,66 @@
+#!/usr/bin/env zsh
+# Start every stopped herdr session as a headless local server, the default
+# one included. Asks first: each session restores its layout and resumes the
+# Claude/Codex agents in its panes.
+#
+# Refuses inside an SSH login. A server started there inherits the SSH
+# environment, and every pane it spawns would carry it. Starts local
+# sessions only (`herdr session list`), never --remote or --machine targets.
+
+if [[ -n "${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-}" ]]; then
+    print -r -- "Refusing: this shell is an SSH login. Start herdr sessions from a local terminal."
+    # tv reopens right after this script, so hold the message on screen
+    [[ -t 0 ]] && read -sk "?Press any key to return to the list."
+    exit 1
+fi
+
+stopped=("${(@f)$(herdr session list --json |
+    jq -r '.sessions[] | select(.running | not) | [.name, (.default | tostring)] | @tsv')}")
+stopped=(${stopped:#})
+
+if (( ! $#stopped )); then
+    print -r -- "Every herdr session is running."
+    exit 0
+fi
+
+print -r -- "Stopped herdr sessions:"
+for row in $stopped; do
+    print -r -- "  ${row%%$'\t'*}"
+done
+read -q "?Start all ${#stopped} sessions? Their agents resume. [y/N] " || { print; exit 0; }
+print
+
+start_session() {
+    local name="$1" is_default="$2"
+    local -a cmd=(herdr server)
+    [[ "$is_default" == "true" ]] || cmd=(herdr --session "$name" server)
+    print -r -- "Starting $name"
+    # Drop the pane variables of the session this runs in, so the new server
+    # does not take them for its own. HERDR_MACOS_SERVER_CONTEXT=user is what
+    # a local herdr client sets when it spawns its server.
+    (
+        cd "$HOME"
+        nohup env \
+            -u HERDR_ENV -u HERDR_SESSION -u HERDR_SOCKET_PATH -u HERDR_CLIENT_SOCKET_PATH \
+            -u HERDR_PANE_ID -u HERDR_PANE_RUNTIME_ID -u HERDR_TAB_ID -u HERDR_WORKSPACE_ID \
+            -u HERDR_STARTUP_CWD -u TMUX -u STY \
+            HERDR_MACOS_SERVER_CONTEXT=user \
+            $cmd >/dev/null 2>&1 </dev/null &!
+    )
+}
+
+for row in $stopped; do
+    start_session "${row%%$'\t'*}" "${row#*$'\t'}"
+done
+
+# Wait up to 10 s for the servers to answer on their sockets
+for _ in {1..20}; do
+    left="$(herdr session list --json | jq '[.sessions[] | select(.running | not)] | length')"
+    (( left == 0 )) && break
+    sleep 0.5
+done
+if (( left > 0 )); then
+    print -r -- "$left session(s) did not start. Read herdr-server.log in the session directory."
+    read -sk "?Press any key to return to the list."
+fi
+exit 0

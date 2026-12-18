@@ -1,0 +1,42 @@
+#!/usr/bin/env zsh
+# Stop every running herdr session, the default one included, which stops
+# every herdr server. Asks first: running agents in those panes exit.
+# Stops the session this shell runs in ($HERDR_SESSION) last, because that
+# also kills this script.
+
+running=("${(@f)$(herdr session list --json |
+    jq -r '.sessions[] | select(.running) | [.name, .socket_path] | @tsv')}")
+running=(${running:#})
+
+if (( ! $#running )); then
+    print -r -- "No herdr session is running."
+    exit 0
+fi
+
+print -r -- "Running herdr sessions:"
+for row in $running; do
+    print -r -- "  ${row%%$'\t'*}"
+done
+read -q "?Stop all ${#running} sessions and their servers? [y/N] " || { print; exit 0; }
+print
+
+stop_session() {
+    local name="$1" socket="$2"
+    print -r -- "Stopping $name"
+    # session stop is the documented route; the socket is the fallback for
+    # the default session, which has no name under sessions/
+    herdr session stop "$name" >/dev/null 2>&1 ||
+        HERDR_SOCKET_PATH="$socket" herdr server stop
+}
+
+own=""
+for row in $running; do
+    name="${row%%$'\t'*}" socket="${row#*$'\t'}"
+    if [[ "$name" == "${HERDR_SESSION:-}" ]]; then
+        own="$row"
+        continue
+    fi
+    stop_session "$name" "$socket"
+done
+[[ -n "$own" ]] && stop_session "${own%%$'\t'*}" "${own#*$'\t'}"
+exit 0

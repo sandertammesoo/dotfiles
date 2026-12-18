@@ -4,6 +4,7 @@ cable/*.toml
 !cable/images.toml
 !cable/videos.toml
 !cable/try-dirs.toml
+!cable/herdr-sessions.toml
 !cable/alias.toml
 
 # OS

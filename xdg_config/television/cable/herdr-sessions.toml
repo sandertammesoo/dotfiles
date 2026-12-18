@@ -1,0 +1,51 @@
+[metadata]
+name = "herdr-sessions"
+description = "List and manage herdr sessions: attach, stop, delete"
+requirements = ["herdr", "jq"]
+
+[source]
+command = "tv-herdr-sessions"
+display = "{split:\t:0}  ({split:\t:1}, {split:\t:2} spaces)"
+output = "{split:\t:0}"
+# Keep the running-first order when the query is empty
+no_sort = true
+
+[preview]
+command = "tv-herdr-session-preview '{split:\t:0}'"
+
+[keybindings]
+enter = "actions:attach"
+# fork waits for herdr to finish, so the reload sees the new state
+ctrl-s = ["actions:stop", "reload_source"]
+ctrl-d = ["actions:delete", "reload_source"]
+# ctrl-x stays tv's action picker; ctrl-r is already reload_source globally
+ctrl-q = "actions:stop-all"
+ctrl-v = "actions:start-all"
+
+[actions.attach]
+description = "Attach to the selected session"
+command = "herdr session attach '{split:\t:0}'"
+mode = "execute"
+
+[actions.stop]
+description = "Stop the selected session"
+command = "herdr session stop '{split:\t:0}'"
+mode = "fork"
+
+[actions.stop-all]
+description = "Stop all sessions and every herdr server (asks first)"
+# execute, not fork: fork keeps tv's raw-mode screen, which garbles the
+# y/N prompt. The script reopens this channel when it is done.
+command = "tv-herdr-stop-all; exec tv herdr-sessions"
+mode = "execute"
+
+[actions.start-all]
+description = "Start all stopped sessions as local headless servers (asks first)"
+# execute for the same y/N prompt reason as stop-all
+command = "tv-herdr-start-all; exec tv herdr-sessions"
+mode = "execute"
+
+[actions.delete]
+description = "Delete the selected session (it must be stopped)"
+command = "herdr session delete '{split:\t:0}'"
+mode = "fork"

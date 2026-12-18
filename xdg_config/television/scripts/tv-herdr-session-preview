@@ -1,0 +1,30 @@
+#!/usr/bin/env zsh
+# Preview one herdr session for the television herdr-sessions channel.
+# Usage: tv-herdr-session-preview <name>
+# Prints status and the saved spaces (name, cwd, tab count) from session.json.
+
+name="$1"
+session="$(herdr session list --json | jq -c --arg n "$name" '.sessions[] | select(.name == $n)')"
+if [[ -z "$session" ]]; then
+    print -r -- "No herdr session named '$name'"
+    exit 0
+fi
+
+dir="$(jq -r '.session_dir' <<<"$session")"
+if [[ "$(jq -r '.running' <<<"$session")" == "true" ]]; then
+    print -P -- "%F{green}●%f running   $dir"
+else
+    print -P -- "%F{8}○%f stopped   $dir"
+fi
+print
+
+if [[ ! -r "$dir/session.json" ]]; then
+    print -r -- "No saved layout"
+    exit 0
+fi
+
+jq -r '.workspaces[]
+  | "\(.custom_name // "-")\t\(.tabs | length) tab\(if (.tabs | length) == 1 then "" else "s" end)\t\(.identity_cwd // "")"' \
+  "$dir/session.json" |
+  sed "s|$HOME|~|" |
+  column -t -s $'\t'

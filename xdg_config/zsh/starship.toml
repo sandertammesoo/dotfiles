@@ -51,13 +51,14 @@ disabled = false
 [username]
 style_user = "bold green"
 style_root = "bold red"
-format = "[$user ]($style)"
+format = "[$user]($style)"
 disabled = false
-show_always = false
+# Always show user@host, also outside SSH (Ares and jupiter share this file)
+show_always = true
 
 [hostname]
-ssh_only = true
-format = "on [$hostname](bold yellow) "
+ssh_only = false
+format = "[@$hostname](bold yellow) "
 disabled = false
 
 [localip]

@@ -241,5 +241,11 @@
     line-numbers-plus-style = 28
 [init]
 	defaultBranch = main
+[url "git@bitbucket.org:"]
+	insteadOf = https://bitbucket.org/
 [rerere]
 	enabled = true
+# Personal and work identity (emails, account names) lives in config.local,
+# which is gitignored: this repo is public. Last, so that it can override.
+[include]
+	path = ~/.config/git/config.local

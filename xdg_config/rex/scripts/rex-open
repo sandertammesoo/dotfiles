@@ -4,4 +4,41 @@
 # the page opens on that Mac. Some tools need $BROWSER to be one program
 # with no arguments, so this wrapper stands in for `rex open`.
 # Rex 1.0.1 documents rex-open but does not install it.
+#
+# OAuth callbacks: `rex open` forwards a URL that points to localhost, but
+# not a callback inside it (aws login: redirect_uri=http://127.0.0.1:PORT/).
+# If REX_OPEN_TUNNEL_HOST names the Mac of the Rex app, this script opens
+# `ssh -R PORT:127.0.0.1:PORT` to that Mac first, so that the browser there
+# reaches the tool here. Set REX_OPEN_TUNNEL_HOST in ~/.config/.localrc.
+# The key (REX_OPEN_TUNNEL_KEY, default ~/.ssh/rex_open_tunnel) must be
+# authorized on that Mac for this tunnel only:
+#   restrict,port-forwarding,permitopen="127.0.0.1:1",
+#   permitlisten="127.0.0.1:*",command="sleep 600" ssh-ed25519 ...
+# permitopen="none" makes sshd refuse the whole line, so port 1 stands in.
+# The forced command closes each tunnel after 10 minutes.
+
+tunnel_host="${REX_OPEN_TUNNEL_HOST:-}"
+tunnel_key="${REX_OPEN_TUNNEL_KEY:-$HOME/.ssh/rex_open_tunnel}"
+
+callback_port() {
+  printf '%s' "$1" | perl -ne 'print $1 if m{redirect_uri=https?(?:%3A|:)(?:%2F|/){2}(?:127\.0\.0\.1|localhost)(?:%3A|:)(\d+)}i'
+}
+
+if [ -n "$tunnel_host" ] && [ -r "$tunnel_key" ]; then
+  for arg in "$@"; do
+    port=$(callback_port "$arg")
+    [ -n "$port" ] || continue
+    nohup ssh -i "$tunnel_key" -o IdentitiesOnly=yes -o BatchMode=yes \
+      -o ExitOnForwardFailure=yes -o ConnectTimeout=5 -n -T \
+      -R "127.0.0.1:$port:127.0.0.1:$port" "$tunnel_host" >/dev/null 2>&1 &
+    tunnel_pid=$!
+    # Give the forward time to listen before the browser can redirect.
+    sleep 2
+    if ! kill -0 "$tunnel_pid" 2>/dev/null; then
+      echo "rex-open: no tunnel for callback port $port to $tunnel_host;" \
+        "the sign-in callback can fail" >&2
+    fi
+  done
+fi
+
 exec rex open "$@"

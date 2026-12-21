@@ -40,7 +40,7 @@ Then, in an SSH session on the server:
 1. Install Homebrew (this also installs git):
    `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
 2. `git clone https://github.com/sandertammesoo/dotfiles.git ~/projects/dotfiles`
-3. `~/projects/dotfiles/install-server --hostname <host>`
+3. `~/projects/dotfiles/install-server --hostname <host> --rex-open-host <main Mac tailnet name>`
     - DotBot links, then `server.Brewfile`
     - pmset: no sleep, lid close ignored, display off after 1 min
     - sshd: key-only login (`/etc/ssh/sshd_config.d/050-server.conf`)
@@ -48,6 +48,13 @@ Then, in an SSH session on the server:
     - Rex server as a LaunchAgent (`com.sandertammesoo.rex-server`), so
       sessions survive a reboot. Connect from a client with
       `rex hosts add <host> ssh://<host>`.
+    - rex-open tunnel: a key `~/.ssh/rex_open_tunnel` and
+      `REX_OPEN_TUNNEL_HOST` in `~/.config/.localrc`. Then an OAuth sign-in
+      (`aws login`) in a Rex pane from the main Mac gets its callback back.
+      The first run prints a restricted line: add it to
+      `~/.ssh/authorized_keys` on the main Mac, then run `install-server`
+      again. The Rex app on the main Mac needs Remote Control on
+      (Settings → General).
     - mise from `mise.run` (to `~/.local/bin/mise`), then `mise install`
     - `~/.config/brew-drift/config.toml` with profile `server`. There is no
       weekly reminder on a server: run `brew-drift status` over SSH.

@@ -16,6 +16,8 @@
 : ${SERVER_LAUNCH_AGENTS_DIR:=$HOME/Library/LaunchAgents}
 : ${SERVER_REX_LOG_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/rex}
 SERVER_REX_LABEL="com.sandertammesoo.rex-server"
+: ${SERVER_REX_OPEN_KEY:=$HOME/.ssh/rex_open_tunnel}
+: ${SERVER_LOCALRC:=${XDG_CONFIG_HOME:-$HOME/.config}/.localrc}
 
 # Sorts before macOS's 100-macos.conf. sshd keeps the first value it reads
 # for a keyword, so this file wins any conflict.
@@ -302,4 +304,66 @@ server_install_rex_agent() {
     return 1
   fi
   log_success "Rex server runs from launchd (${SERVER_REX_LABEL})"
+}
+
+# server_rex_open_authorized_line PUBKEY — the authorized_keys line for the
+# Mac of the Rex app. The key may only listen on 127.0.0.1 there (ssh -R)
+# and runs nothing but `sleep 600`, which closes each tunnel after 10
+# minutes. permitopen="127.0.0.1:1" blocks -L into that Mac:
+# permitopen="none" makes sshd refuse the whole line.
+server_rex_open_authorized_line() {
+  print -r -- "restrict,port-forwarding,permitopen=\"127.0.0.1:1\",permitlisten=\"127.0.0.1:*\",command=\"sleep 600\" $1"
+}
+
+# server_configure_rex_open_tunnel [HOST] — let rex-open tunnel OAuth
+# callbacks (aws login) to the Mac of the Rex app (xdg_config/rex/scripts/
+# rex-open). HOST is that Mac's tailnet name. Without HOST, a host already
+# in .localrc is kept. Makes the tunnel key, writes REX_OPEN_TUNNEL_HOST to
+# .localrc (outside the public repo), and prints the line to add on HOST.
+server_configure_rex_open_tunnel() {
+  local host="$1"
+  local current=""
+  if [[ -f "$SERVER_LOCALRC" ]]; then
+    current="$(sed -n 's/^export REX_OPEN_TUNNEL_HOST=//p' "$SERVER_LOCALRC" | tail -1)"
+  fi
+  [[ -n "$host" ]] || host="$current"
+  if [[ -z "$host" ]]; then
+    log_skip "No Rex client host; skipping the rex-open tunnel (use --rex-open-host HOST)"
+    return 0
+  fi
+
+  if [[ ! -f "$SERVER_REX_OPEN_KEY" ]]; then
+    mkdir -p "${SERVER_REX_OPEN_KEY:h}" && chmod 700 "${SERVER_REX_OPEN_KEY:h}" || return 1
+    ssh-keygen -q -t ed25519 -N "" -C "${HOST%%.*} rex-open tunnel" \
+      -f "$SERVER_REX_OPEN_KEY" || return 1
+    log_success "Made the rex-open tunnel key: ${SERVER_REX_OPEN_KEY}"
+  fi
+
+  if [[ "$current" != "$host" ]]; then
+    mkdir -p "${SERVER_LOCALRC:h}" || return 1
+    if [[ -n "$current" ]]; then
+      local tmp="$(mktemp)" || return 1
+      grep -v '^export REX_OPEN_TUNNEL_HOST=' "$SERVER_LOCALRC" > "$tmp" \
+        && cat "$tmp" > "$SERVER_LOCALRC"
+      rm -f "$tmp"
+    fi
+    print -r -- "export REX_OPEN_TUNNEL_HOST=${host}" >> "$SERVER_LOCALRC" || return 1
+    log_success "REX_OPEN_TUNNEL_HOST=${host} in ${SERVER_LOCALRC}"
+  fi
+
+  # With the line in place, the forced `sleep 600` runs and the alarm ends
+  # ssh (status 142). A refused key ends it at once with status 255.
+  local rc
+  perl -e 'alarm shift; exec @ARGV' 5 ssh -i "$SERVER_REX_OPEN_KEY" \
+    -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=4 -n -T \
+    "$host" &>/dev/null
+  rc=$?
+  if (( rc == 142 )); then
+    log_success "${host} accepts the rex-open tunnel key"
+    return 0
+  fi
+  log_warn "${host} does not accept the rex-open tunnel key yet. On ${host}, add this line to ~/.ssh/authorized_keys:"
+  log_user "$(server_rex_open_authorized_line "$(<"${SERVER_REX_OPEN_KEY}.pub")")"
+  log_warn "Then run install-server again to check it."
+  return 1
 }

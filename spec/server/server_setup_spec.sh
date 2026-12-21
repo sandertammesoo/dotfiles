@@ -154,4 +154,59 @@ Describe 'server profile steps (server/setup.sh)'
       Assert /usr/bin/plutil -lint -s "$PLIST"
     End
   End
+
+  Describe 'server_configure_rex_open_tunnel'
+    tunnel_setup() {
+      export SERVER_REX_OPEN_KEY="${TEST_DIR}/ssh/rex_open_tunnel"
+      export SERVER_LOCALRC="${TEST_DIR}/config/.localrc"
+      # STUB_SSH_RC: the status of the stub ssh. 142 = the host accepted the
+      # key (the alarm ended the forced sleep); 255 = refused.
+      export STUB_SSH_RC=255
+      printf '#!/bin/sh\necho "ssh $*" >> "%s"\nexit $STUB_SSH_RC\n' "$CALLS" > "${TEST_DIR}/bin/ssh"
+      chmod +x "${TEST_DIR}/bin/ssh"
+      rehash
+    }
+    BeforeEach 'tunnel_setup'
+
+    It 'skips without a host, and makes no key'
+      When call server_configure_rex_open_tunnel ""
+      The status should be success
+      The file "$SERVER_REX_OPEN_KEY" should not be exist
+      The file "$SERVER_LOCALRC" should not be exist
+    End
+
+    It 'makes the key, writes the host, and prints the restricted line when the host refuses'
+      export LOG_LEVEL=INFO
+      When call server_configure_rex_open_tunnel ares.example.ts.net
+      The status should be failure
+      The file "$SERVER_REX_OPEN_KEY" should be exist
+      The contents of file "$SERVER_LOCALRC" should equal "export REX_OPEN_TUNNEL_HOST=ares.example.ts.net"
+      The output should include "does not accept"
+      The output should include 'restrict,port-forwarding,permitopen="127.0.0.1:1",permitlisten="127.0.0.1:*",command="sleep 600" ssh-ed25519 '
+    End
+
+    It 'replaces an old host and keeps the other lines of .localrc'
+      mkdir -p "${SERVER_LOCALRC:h}"
+      printf 'export FOO=1\nexport REX_OPEN_TUNNEL_HOST=old.example\n' > "$SERVER_LOCALRC"
+      export STUB_SSH_RC=142
+      When call server_configure_rex_open_tunnel new.example
+      The status should be success
+      The line 1 of contents of file "$SERVER_LOCALRC" should equal "export FOO=1"
+      The line 2 of contents of file "$SERVER_LOCALRC" should equal "export REX_OPEN_TUNNEL_HOST=new.example"
+      The lines of contents of file "$SERVER_LOCALRC" should equal 2
+      The output should not include "restrict,"
+    End
+
+    It 'keeps the host in .localrc when none is given, and does not make a second key'
+      mkdir -p "${SERVER_LOCALRC:h}" "${SERVER_REX_OPEN_KEY:h}"
+      print -r -- "export REX_OPEN_TUNNEL_HOST=kept.example" > "$SERVER_LOCALRC"
+      : > "$SERVER_REX_OPEN_KEY"; print -r -- "ssh-ed25519 AAAAtest old" > "${SERVER_REX_OPEN_KEY}.pub"
+      export STUB_SSH_RC=142
+      When call server_configure_rex_open_tunnel ""
+      The status should be success
+      The contents of file "$SERVER_LOCALRC" should equal "export REX_OPEN_TUNNEL_HOST=kept.example"
+      The contents of file "${SERVER_REX_OPEN_KEY}.pub" should equal "ssh-ed25519 AAAAtest old"
+      The contents of file "$CALLS" should include "kept.example"
+    End
+  End
 End

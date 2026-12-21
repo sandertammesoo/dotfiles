@@ -209,4 +209,35 @@ Describe 'server profile steps (server/setup.sh)'
       The contents of file "$CALLS" should include "kept.example"
     End
   End
+
+  Describe 'server_configure_pw_remote_login'
+    pw_setup() {
+      export SERVER_LOCALRC="${TEST_DIR}/config/.localrc"
+    }
+    BeforeEach 'pw_setup'
+
+    It 'skips without a host, and writes no .localrc'
+      When call server_configure_pw_remote_login ""
+      The status should be success
+      The file "$SERVER_LOCALRC" should not be exist
+    End
+
+    It 'writes the host and keeps the other lines of .localrc'
+      mkdir -p "${SERVER_LOCALRC:h}"
+      printf 'export REX_OPEN_TUNNEL_HOST=ares.example\nexport PW_REMOTE_LOGIN_HOST=old-ts\n' > "$SERVER_LOCALRC"
+      When call server_configure_pw_remote_login jupiter-ts
+      The status should be success
+      The line 1 of contents of file "$SERVER_LOCALRC" should equal "export REX_OPEN_TUNNEL_HOST=ares.example"
+      The line 2 of contents of file "$SERVER_LOCALRC" should equal "export PW_REMOTE_LOGIN_HOST=jupiter-ts"
+      The lines of contents of file "$SERVER_LOCALRC" should equal 2
+    End
+
+    It 'keeps the host in .localrc when none is given'
+      mkdir -p "${SERVER_LOCALRC:h}"
+      print -r -- "export PW_REMOTE_LOGIN_HOST=kept-ts" > "$SERVER_LOCALRC"
+      When call server_configure_pw_remote_login ""
+      The status should be success
+      The contents of file "$SERVER_LOCALRC" should equal "export PW_REMOTE_LOGIN_HOST=kept-ts"
+    End
+  End
 End

@@ -306,6 +306,45 @@ server_install_rex_agent() {
   log_success "Rex server runs from launchd (${SERVER_REX_LABEL})"
 }
 
+# _server_localrc_get VAR — the value of `export VAR=...` in .localrc, the
+# last one if there are several; empty without the file or the line.
+_server_localrc_get() {
+  [[ -f "$SERVER_LOCALRC" ]] || return 0
+  sed -n "s/^export $1=//p" "$SERVER_LOCALRC" | tail -1
+}
+
+# _server_localrc_set VAR VALUE — make .localrc export VAR=VALUE. Replaces an
+# old line for VAR and keeps every other line. .localrc is outside the
+# public repo, so it can hold machine names.
+_server_localrc_set() {
+  local var="$1" value="$2"
+  [[ "$(_server_localrc_get "$var")" == "$value" ]] && return 0
+  mkdir -p "${SERVER_LOCALRC:h}" || return 1
+  if [[ -f "$SERVER_LOCALRC" ]]; then
+    local tmp="$(mktemp)" || return 1
+    grep -v "^export ${var}=" "$SERVER_LOCALRC" > "$tmp"
+    cat "$tmp" > "$SERVER_LOCALRC"
+    rm -f "$tmp"
+  fi
+  print -r -- "export ${var}=${value}" >> "$SERVER_LOCALRC" || return 1
+  log_success "${var}=${value} in ${SERVER_LOCALRC}"
+}
+
+# server_configure_pw_remote_login [HOST] — mark this Mac as a server for
+# the staging-smoke skill of the Fractory home repo. HOST is the ssh host of
+# this Mac as the main Mac names it (jupiter-ts). With PW_REMOTE_LOGIN_HOST
+# set, check-login.mjs prints a remote-login command to run on the main
+# Mac, and manual-login.mjs opens no window here. Without HOST, a value
+# already in .localrc is kept.
+server_configure_pw_remote_login() {
+  local host="${1:-$(_server_localrc_get PW_REMOTE_LOGIN_HOST)}"
+  if [[ -z "$host" ]]; then
+    log_skip "No ssh host for this Mac; skipping PW_REMOTE_LOGIN_HOST (use --pw-remote-login-host HOST)"
+    return 0
+  fi
+  _server_localrc_set PW_REMOTE_LOGIN_HOST "$host"
+}
+
 # server_rex_open_authorized_line PUBKEY — the authorized_keys line for the
 # Mac of the Rex app. The key may only listen on 127.0.0.1 there (ssh -R)
 # and runs nothing but `sleep 600`, which closes each tunnel after 10
@@ -321,12 +360,7 @@ server_rex_open_authorized_line() {
 # in .localrc is kept. Makes the tunnel key, writes REX_OPEN_TUNNEL_HOST to
 # .localrc (outside the public repo), and prints the line to add on HOST.
 server_configure_rex_open_tunnel() {
-  local host="$1"
-  local current=""
-  if [[ -f "$SERVER_LOCALRC" ]]; then
-    current="$(sed -n 's/^export REX_OPEN_TUNNEL_HOST=//p' "$SERVER_LOCALRC" | tail -1)"
-  fi
-  [[ -n "$host" ]] || host="$current"
+  local host="${1:-$(_server_localrc_get REX_OPEN_TUNNEL_HOST)}"
   if [[ -z "$host" ]]; then
     log_skip "No Rex client host; skipping the rex-open tunnel (use --rex-open-host HOST)"
     return 0
@@ -339,17 +373,7 @@ server_configure_rex_open_tunnel() {
     log_success "Made the rex-open tunnel key: ${SERVER_REX_OPEN_KEY}"
   fi
 
-  if [[ "$current" != "$host" ]]; then
-    mkdir -p "${SERVER_LOCALRC:h}" || return 1
-    if [[ -n "$current" ]]; then
-      local tmp="$(mktemp)" || return 1
-      grep -v '^export REX_OPEN_TUNNEL_HOST=' "$SERVER_LOCALRC" > "$tmp" \
-        && cat "$tmp" > "$SERVER_LOCALRC"
-      rm -f "$tmp"
-    fi
-    print -r -- "export REX_OPEN_TUNNEL_HOST=${host}" >> "$SERVER_LOCALRC" || return 1
-    log_success "REX_OPEN_TUNNEL_HOST=${host} in ${SERVER_LOCALRC}"
-  fi
+  _server_localrc_set REX_OPEN_TUNNEL_HOST "$host" || return 1
 
   # With the line in place, the forced `sleep 600` runs and the alarm ends
   # ssh (status 142). A refused key ends it at once with status 255.

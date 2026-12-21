@@ -16,6 +16,7 @@ zparseopts -D -E -F -A opts -- \
   r -skip-runtimes \
   n: -hostname: \
   o: -rex-open-host: \
+  p: -pw-remote-login-host: \
   T -trace \
   V -verbose \
   D -debug \
@@ -31,7 +32,7 @@ if (( ${+opts[-h]} )) || (( ${+opts[--help]} )); then
   echo "Steps, in order:"
   echo "  1. Homebrew, then DotBot links (./run-dotbot)"
   echo "  2. brewfiles/server.Brewfile, brew-drift local config (profile server)"
-  echo "  3. Hostname, power (no sleep), key-only sshd, Tailscale, battery limit, Rex server agent, rex-open tunnel key"
+  echo "  3. Hostname, power (no sleep), key-only sshd, Tailscale, battery limit, Rex server agent, rex-open tunnel key, PW_REMOTE_LOGIN_HOST"
   echo "  4. mise (from mise.run) and its runtimes"
   echo ""
   echo "Options:"
@@ -44,6 +45,9 @@ if (( ${+opts[-h]} )) || (( ${+opts[--help]} )); then
   echo "  -o, --rex-open-host HOST"
   echo "                        Tailnet name of the Mac with the Rex app (ares), for rex-open's"
   echo "                        OAuth callback tunnel; without it, a host in ~/.config/.localrc stays"
+  echo "  -p, --pw-remote-login-host HOST"
+  echo "                        ssh host of this Mac as the main Mac names it (jupiter-ts), for the"
+  echo "                        staging-smoke remote-login; without it, a value in ~/.config/.localrc stays"
   echo "  -T, --trace           Show trace output"
   echo "  -V, --verbose         Show verbose output"
   echo "  -D, --debug           Show debug output"
@@ -70,6 +74,7 @@ local SKIP_DOTBOT=false SKIP_BREW=false SKIP_SYSTEM=false SKIP_RUNTIMES=false
 (( ${+opts[-r]} || ${+opts[--skip-runtimes]} )) && SKIP_RUNTIMES=true
 local HOSTNAME_ARG="${opts[-n]:-${opts[--hostname]}}"
 local REX_OPEN_HOST_ARG="${opts[-o]:-${opts[--rex-open-host]}}"
+local PW_REMOTE_LOGIN_HOST_ARG="${opts[-p]:-${opts[--pw-remote-login-host]}}"
 
 BASEDIR="${0:A:h}"
 cd "$BASEDIR" || exit 1
@@ -176,6 +181,7 @@ else
   run_step "Battery charge limit" server_configure_battery
   run_step "Rex server agent" server_install_rex_agent
   run_step "rex-open tunnel" server_configure_rex_open_tunnel "$REX_OPEN_HOST_ARG"
+  run_step "PW_REMOTE_LOGIN_HOST" server_configure_pw_remote_login "$PW_REMOTE_LOGIN_HOST_ARG"
 fi
 
 # 4. Language runtimes — owned by mise (docs/adr/0001)

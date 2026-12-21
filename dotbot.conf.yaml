@@ -237,6 +237,9 @@
     ${HOME}/.local/bin/tv-herdr-start-all:
       relink: true
       path: "xdg_config/television/scripts/tv-herdr-start-all"
+    ${HOME}/.local/bin/rex-open:
+      relink: true
+      path: "xdg_config/rex/scripts/rex-open"
     ${HOME}/.local/bin/wl-vol:
       relink: true
       path: "xdg_config/wavelink/scripts/wl-vol"

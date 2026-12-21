@@ -1,0 +1,7 @@
+#!/bin/sh
+# Open URLs and files in the browser of the Rex app that owns this pane.
+# In a pane that a Rex app on another Mac opened over ssh (rex -S HOST),
+# the page opens on that Mac. Some tools need $BROWSER to be one program
+# with no arguments, so this wrapper stands in for `rex open`.
+# Rex 1.0.1 documents rex-open but does not install it.
+exec rex open "$@"

@@ -269,6 +269,12 @@ cask "alfred"                   # Application launcher and productivity software
 cask "notion"                   # App to write, plan, collaborate, and get organised https://www.notion.com/
 cask "airtable"                 # Spreadsheet-database hybrid cloud collaboration https://airtable.com/
 cask "loom"                     # Screen and video recording software https://www.loom.com/
+# ArtCraft suite: agent-drivable CAD, spreadsheet and word processor (MCP + headless CLI) https://getartcraft.com/
+cask "artcraft-launcher"        # Installs/updates the Craft apps; Settings › AI agents routes MCP calls to open windows
+cask "gridcraft"                # Spreadsheet app (Excel clone)
+brew "cadcraft-cli"             # Headless CADCraft: DXF/DWG info, convert, run, mcp
+brew "gridcraft-cli"            # Headless GridCraft: xlsx info, cat, eval, convert, run, mcp
+brew "wordcraft-cli"            # Headless WordCraft: docx text, convert, render, run, mcp
 # Focus & specialized utility tools
 # cask "freedom"                # App and website blocker https://freedom.to/
 # cask "tempbox"                # Disposable email client https://tempbox.waseem.works/

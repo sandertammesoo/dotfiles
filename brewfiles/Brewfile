@@ -259,6 +259,9 @@ cask "iina"                     # Free and open-source media player https://iina
 cask "1password"                # Password manager that keeps all passwords secure behind one password https://1password.com/
 cask "1password-cli"            # 1Password command-line tool (op) for secret retrieval in scripts https://developer.1password.com/docs/cli
 cask "nordvpn"                  # VPN client for secure internet access and private browsing https://nordvpn.com/
+# Tailscale: the app here, the formula on a server. Never install both on one Mac:
+# the CLI of the formula hides the CLI of the app, and their versions drift apart.
+cask "tailscale-app"            # Mesh VPN; the app runs the daemon and supplies the CLI https://tailscale.com/
 # Alternative VPN solutions (uncomment as needed)
 # cask "tunnelbear"             # VPN client for secure internet access and private browsing https://www.tunnelbear.com/
 # cask "mullvadvpn"             # Privacy-focused VPN service https://mullvad.net/

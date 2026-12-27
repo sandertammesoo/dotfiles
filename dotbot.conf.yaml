@@ -216,6 +216,12 @@
     ${HOME}/.claude/rules/claude-code.md:
       relink: true
       path: "xdg_config/claude/rules/claude-code.md"
+    # Only where the Craft CLIs are installed (Brewfile, not server.Brewfile). On a
+    # new workstation, run ./run-dotbot again after ./install-all.
+    ${HOME}/.claude/rules/craft-apps.md:
+      relink: true
+      if: "command -v cadcraft-cli"
+      path: "xdg_config/claude/rules/craft-apps.md"
     ${HOME}/.claude/abtop-statusline.sh:
       relink: true
       path: "xdg_config/claude/abtop-statusline.sh"

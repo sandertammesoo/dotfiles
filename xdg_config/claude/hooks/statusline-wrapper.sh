@@ -1,6 +1,6 @@
 #!/bin/bash
 # Composes a two-line Claude Code statusline:
-#   1. worktrunk  — worktree / git / CI cells
+#   1. hostname, then worktrunk — worktree / git / CI cells
 #   2. ctxline    — model, context bar, 5h + weekly + model-scoped limits, cost, task
 #
 # Wired via settings.json -> statusLine.command, re-asserted by statusline-guard.sh
@@ -29,6 +29,15 @@ input=$(cat)
 # Backgrounded so it never delays the statusline.
 printf '%s' "$input" | bash "$HOME/.claude/abtop-statusline.sh" >/dev/null 2>&1 &
 
+# Host label that starts line 1, so a session on the server is easy to tell from a local
+# one. The main Mac is cyan and every other machine is bold magenta. $HOSTNAME is a bash
+# builtin variable, so this starts no process.
+host="${HOSTNAME%%.*}"
+case "$host" in
+  Ares) host_label=$'\033[36m'"$host"$'\033[0m' ;;
+  *)    host_label=$'\033[1;35m'"$host"$'\033[0m' ;;
+esac
+
 # Line 1: worktree / git / CI cells for the session's cwd.
 extra=''
 if [ -x "$WT" ] && [ -x "$JQ" ]; then
@@ -55,7 +64,7 @@ NODE
 )
 
 if [ -n "$extra" ]; then
-  printf '%s\n%s' "$extra" "$base"
+  printf '%s %s\n%s' "$host_label" "$extra" "$base"
 else
-  printf '%s' "$base"
+  printf '%s\n%s' "$host_label" "$base"
 fi

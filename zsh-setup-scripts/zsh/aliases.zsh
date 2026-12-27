@@ -31,7 +31,7 @@ else
 fi
 
 # grc overides for ls
-if $(eza &>/dev/null)
+if (( $+commands[eza] ))
 then
   alias ls="eza --color=always --icons=always --group-directories-first --git"
   alias la="eza --color=always --icons=always --group-directories-first --git --all"

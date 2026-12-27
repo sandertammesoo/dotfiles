@@ -45,7 +45,7 @@ Describe 'Claude Code status row'
 
   Describe 'remind_claude_status_row()'
     remind() {
-      LOG_LEVEL=INFO LOG_COLOR=never HOME="$TEST_DIR" zsh -f -c '
+      LOG_ENABLED=true LOG_LEVEL=INFO LOG_COLOR=never HOME="$TEST_DIR" zsh -f -c '
         source ./helpers_logging.zsh; source ./helpers_misc.zsh; remind_claude_status_row' 2>&1
     }
 

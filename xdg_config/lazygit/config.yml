@@ -38,15 +38,18 @@ git:
       # pager: --dark --paging=never --line-numbers --side-by-side --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
       colorArg: always
   # Command used when displaying the current branch git log in the main window
-  branchLogCmd: git log --graph --color=always --abbrev-commit --decorate --date=local --date-order --pretty=oneline {{branchName}} --
+  branchLogs:
+    - customLogCommand: git log --graph --color=always --abbrev-commit --decorate --date=local --date-order --pretty=oneline {{branchName}} --
+    - {}
   # branchLogCmd: git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} -- # Default config
   # branchLogCmd: "git log --graph --pretty=format:'%Cred%h%Creset - %C(auto)%d%Creset %s %Cgreen(%cr by %C(bold blue)<%an>%Cgreen)%Creset %C(yellow)(%cd)' --date=local -n 20 --abbrev-commit --date-order {{branchName}} --"
 
   # Commands used to display git log of all branches in the main window, they will
   # be cycled in order of appearance (array of strings)
-  allBranchesLogCmds:
-    - git log --graph --all --color=always --abbrev-commit --decorate --date=local --date-order --pretty=oneline
-    # - git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium # Default config
+  allBranchesLogs:
+    - customLogCommand: git log --graph --all --color=always --abbrev-commit --decorate --date=local --date-order --pretty=oneline
+      # - git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium # Default config
+    - {}
   # allBranchesLogCmd: "git log --graph --all --color=always --abbrev-commit --decorate --date=local --date-order --pretty=oneline"
   # allBranchesLogCmd: "git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium"
   # allBranchesLogCmd: "git log --graph --pretty=format:'%Cred%h%Creset - %C(auto)%d%Creset %s %Cgreen(%cr by %C(bold blue)<%an>%Cgreen)%Creset %C(yellow)(%cd)' --date=local -n 20 --abbrev-commit --date-order --all"
@@ -132,9 +135,7 @@ customCommands:
   - key: G
     description: Open Bitbucket PR for selected branch in browser
     command: >-
-      bkt pr list --state OPEN --json
-      --jq '.pull_requests[] | select(.source.branch.name == {{.SelectedLocalBranch.Name | quote}}) | .id'
-      | head -1 | xargs -r bkt pr view --web
+      bkt pr list --state OPEN --json --jq '.pull_requests[] | select(.source.branch.name == {{.SelectedLocalBranch.Name | quote}}) | .id' | head -1 | xargs -r bkt pr view --web
     context: localBranches
   - key: <c-g>
     description: List open Bitbucket PRs for this repo

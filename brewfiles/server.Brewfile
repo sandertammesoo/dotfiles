@@ -29,6 +29,8 @@ brew "tree"                     # Display directories as trees https://oldmanpro
 brew "jq"                       # Lightweight and flexible command-line JSON processor https://jqlang.github.io/jq/
 brew "tlrc"                     # Official tldr client written in Rust https://tldr.sh/tlrc
 brew "yazi"                     # Blazing fast terminal file manager https://yazi-rs.github.io/
+brew "poppler"                  # PDF rendering library — yazi PDF previews https://poppler.freedesktop.org/
+brew "uv"                       # Python package and tool installer https://docs.astral.sh/uv/
 
 # Git
 brew "git"                      # Distributed revision control system https://git-scm.com

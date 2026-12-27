@@ -42,7 +42,7 @@ then
   alias lsd="eza --color=always --icons=always --group-directories-first --git --long --no-time --no-user --header --all --dirs-only"
 #   Made possible through contributions from generous benefactors like
 #   `brew install coreutils`
-elif $(gls &>/dev/null)
+elif (( $+commands[gls] ))
 then
   alias ls="gls -F --color --group-directories-first"
   alias l="gls -lAh --color --group-directories-first"

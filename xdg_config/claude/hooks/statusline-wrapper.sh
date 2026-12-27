@@ -47,6 +47,12 @@ if [ -x "$WT" ] && [ -x "$JQ" ]; then
   fi
 fi
 
+# statusline.js is not in the dotfiles repo. Say how to get it instead of a bare row.
+if [ ! -f "$CTXLINE" ]; then
+  printf '%s %s\n%s' "$host_label" "$extra" 'ctxline is not installed: run bash ~/.claude/hooks/ctxline-update.sh'
+  exit 0
+fi
+
 # Lines 2-3: COLUMNS=1 forces ctxline to always split rather than fit one line.
 base=$(printf '%s' "$input" | COLUMNS=1 node "$CTXLINE")
 

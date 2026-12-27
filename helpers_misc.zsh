@@ -265,3 +265,11 @@ brew_trust_brewfile_taps() {
         } | sort -u
     )
 }
+
+# The Claude Code status row needs ctxline, which is third-party code and not in
+# this repo. The installers only print the command: they must not download and run
+# it unattended.
+remind_claude_status_row() {
+    [[ -f "$HOME/.claude/hooks/statusline.js" ]] && return 0
+    log_user "The Claude Code status row is not installed. Run: bash ~/.claude/hooks/ctxline-update.sh"
+}

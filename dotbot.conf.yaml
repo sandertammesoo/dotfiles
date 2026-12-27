@@ -210,6 +210,12 @@
     ${HOME}/.claude/hooks/subagent-statusline.js:
       relink: true
       path: "xdg_config/claude/hooks/subagent-statusline.js"
+    ${HOME}/.claude/rules/shell.md:
+      relink: true
+      path: "xdg_config/claude/rules/shell.md"
+    ${HOME}/.claude/rules/claude-code.md:
+      relink: true
+      path: "xdg_config/claude/rules/claude-code.md"
     ${HOME}/.claude/abtop-statusline.sh:
       relink: true
       path: "xdg_config/claude/abtop-statusline.sh"

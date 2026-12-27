@@ -11,6 +11,8 @@ Personal macOS dotfiles (Intel + Apple Silicon). XDG Base Directory compliant th
 shellspec      # run all tests (also: mise run test / mise run link)
 ```
 
+jupiter has its own clone on `sander`. A change reaches it only after a push and `ssh -n -o BatchMode=yes jupiter 'cd ~/projects/dotfiles && git pull --ff-only && ./run-dotbot'`. `~/.claude/settings.json` is per machine and not in this repo (NEW_MACHINE.md, "Headless server" step 5).
+
 Language runtimes (node, python, go) are owned by **mise**, never Homebrew — see `docs/adr/0001-mise-for-runtime-management.md` and GLOSSARY.md "Tool provisioning".
 
 ## Secret Scanning

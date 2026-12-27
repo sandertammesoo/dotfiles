@@ -208,6 +208,8 @@ else
   run_step "mise runtimes" install_runtimes
 fi
 
+remind_claude_status_row
+
 if [[ $exit_code -eq 0 ]]; then
   log_success "Server setup complete. Open a new SSH session to load the shell."
 else

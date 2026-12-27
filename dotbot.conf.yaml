@@ -201,6 +201,15 @@
     ${HOME}/.claude/hooks/statusline-wrapper.sh:
       relink: true
       path: "xdg_config/claude/hooks/statusline-wrapper.sh"
+    ${HOME}/.claude/hooks/statusline-guard.sh:
+      relink: true
+      path: "xdg_config/claude/hooks/statusline-guard.sh"
+    ${HOME}/.claude/hooks/ctxline-update.sh:
+      relink: true
+      path: "xdg_config/claude/hooks/ctxline-update.sh"
+    ${HOME}/.claude/hooks/subagent-statusline.js:
+      relink: true
+      path: "xdg_config/claude/hooks/subagent-statusline.js"
     ${HOME}/.claude/abtop-statusline.sh:
       relink: true
       path: "xdg_config/claude/abtop-statusline.sh"

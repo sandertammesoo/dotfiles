@@ -64,6 +64,10 @@ Then, in an SSH session on the server:
 4. Open a new SSH session. Test key-only login with `ssh -S none <host> true`
    — `-S none` skips a shared ControlMaster connection, which would
    otherwise pass the test without a new login.
+5. Start Claude Code once, then run `bash ~/.claude/hooks/ctxline-update.sh`.
+   It installs the pinned ctxline and writes the status row entries in
+   `~/.claude/settings.json`, which is not in this repo. A workstation needs
+   this step too.
 
 `install-server` is idempotent. Run it again after you change
 `server.Brewfile` or `zsh-setup-scripts/server/setup.sh`.

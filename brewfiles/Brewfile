@@ -279,7 +279,11 @@ cask "sf-symbols"               # Tool that provides consistent, highly configur
 
 # Window Management & System Control
 # Advanced macOS window management and system customization tools
-brew "asmvik/formulae/yabai"       # A tiling window manager for macOS based on binary space partitioning https://github.com/asmvik/yabai
+# A source build is a plain file, not a symlink. Do not link the Homebrew keg over it.
+# See zsh-setup-scripts/yabai/bootstrap.sh.
+yabai_bin = "#{HOMEBREW_PREFIX}/bin/yabai"
+yabai_source_build = File.file?(yabai_bin) && !File.symlink?(yabai_bin)
+brew "asmvik/formulae/yabai", link: !yabai_source_build # A tiling window manager for macOS based on binary space partitioning https://github.com/asmvik/yabai
 brew "asmvik/formulae/skhd"        # Simple hotkey-daemon for macOS https://github.com/asmvik/skhd
 brew "felixkratz/formulae/sketchybar"   # Custom macOS statusbar with shell plugin, interaction and graph support https://github.com/FelixKratz/SketchyBar
 brew "felixkratz/formulae/borders" # A window border system for macOS https://github.com/FelixKratz/JankyBorders

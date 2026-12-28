@@ -10,6 +10,8 @@ cask_args appdir: '/Applications'
 tap "felixkratz/formulae"       # macOS window management and status bar tools (Sketchybar)
 tap "asmvik/formulae"      # macOS tiling window manager and hotkey daemon (Yabai, SKHD)
 tap "sandertammesoo/formulae"   # Personal formulae repository
+tap "avivsinai/tap"             # Bitbucket CLI (bkt)
+tap "gosupersimple/cli"         # Supersimple CLI
 tap "buo/cask-upgrade"          # Enhanced cask management - upgrade all apps: brew cu
 
 # Essential System Tools
@@ -18,6 +20,8 @@ brew "mas"                      # Mac App Store command-line interface https://g
 brew "media-control"            # Reads macOS Now Playing (needed by aw-watcher-media since macOS 15.4) https://github.com/ungive/media-control
 
 brew "taproom"      # Homebrew tap management utilities
+brew "bbrew"                    # TUI for managing Homebrew, Flatpak, and Mac App Store packages https://bold-brew.com
+brew "gpk"                      # TUI and CLI that unifies every package manager on the system https://github.com/neur0map/glazepkg
 
 ################################
 ##### COMMAND LINE TOOLS ######
@@ -29,6 +33,11 @@ brew "coreutils"                # GNU File, Shell, and Text utilities https://ww
 brew "moreutils"                # Collection of tools that nobody wrote when UNIX was young https://joeyh.name/code/moreutils/
 brew "findutils"                # Collection of GNU find, xargs, and locate https://www.gnu.org/software/findutils/
 brew "diffutils"                # File comparison utilities https://www.gnu.org/software/diffutils/
+brew "bash"                     # Bourne-Again SHell, a UNIX command interpreter https://www.gnu.org/software/bash/
+brew "flock"                    # Lock file during command https://github.com/discoteq/flock
+brew "pv"                       # Monitor data's progress through a pipe https://www.ivarch.com/programs/pv.shtml
+brew "dialog"                   # Display user-friendly message boxes from shell scripts https://invisible-island.net/dialog/
+brew "gptfdisk"                 # Text-mode partitioning tools https://www.rodsbooks.com/gdisk/
 # brew "gnu-sed", args: ["with-default-names"] # GNU implementation of the famous stream editor https://www.gnu.org/software/sed/
 # brew "watch"                  # Executes a program periodically, showing output fullscreen https://gitlab.com/procps-ng/procps
 
@@ -56,8 +65,13 @@ brew "sevenzip"                 # 7-Zip is a file archiver with a high compressi
 brew "poppler"                  # PDF rendering library — yazi PDF previews https://poppler.freedesktop.org/
 brew "imagemagick"              # Tools and libraries to manipulate images in many formats — yazi wide-format images https://imagemagick.org/
 brew "resvg"                    # SVG rendering library and CLI — yazi SVG previews https://github.com/linebender/resvg
+brew "ffmpegthumbnailer"        # Create thumbnails for your video files https://github.com/dirkvdb/ffmpegthumbnailer
+brew "chafa"                    # Versatile and fast Unicode/ASCII/ANSI graphics renderer https://hpjansson.org/chafa/
 brew "stow"                     # Organize software neatly under a single directory tree (e.g. /usr/local) https://www.gnu.org/software/stow/
 brew "unp"                      # Unpack everything with one command https://tracker.debian.org/pkg/unp
+brew "glow"                     # Render markdown on the CLI https://github.com/charmbracelet/glow
+brew "exiftool"                 # Perl lib for reading and writing EXIF metadata https://exiftool.org
+brew "pandoc"                   # Swiss-army knife of markup format conversion https://pandoc.org/
 # brew "ranger"                   # Console file manager with VI key bindings https://ranger.github.io/
 
 # Network & Security Tools
@@ -70,12 +84,20 @@ brew "mtr"                      # 'traceroute' and 'ping' in a single tool https
 brew "doge"                     # Command-line DNS client https://dog.ramfield.net/
 brew "ipcalc"                   # Calculate various network masks, etc. from a given IP address https://jodies.de/ipcalc
 brew "wifi-password"            # Show the current WiFi network password https://github.com/rauchg/wifi-password
+brew "doggo"                    # Command-line DNS Client for Humans https://doggo.mrkaran.dev/
+brew "arp-scan-rs"              # ARP scan tool written in Rust for fast local network scans https://github.com/kongbytes/arp-scan-rs
+brew "dnsmap"                   # Passive DNS network mapper (a.k.a. subdomains bruteforcer) https://github.com/resurrecting-open-source-projects/dnsmap
+brew "ngrep"                    # Network grep https://github.com/jpr5/ngrep
+brew "rustnet"                  # Cross-platform network monitoring terminal UI with deep packet inspection https://github.com/domcyrus/rustnet
+brew "wireshark"                # Network analyzer and capture tool - without graphical user interface https://www.wireshark.org
+cask "wireshark-chmodbpf"       # Network protocol analyzer https://www.wireshark.org/
 # brew "mosh"                   # Mobile shell for remote terminal access over SSH https://mosh.org/
 # brew "termshark"              # Terminal user interface for tshark https://termshark.io/
 
 # Security & Encryption
 brew "gnupg"                    # GNU Privacy Guard (includes gpg command) https://gnupg.org/
 brew "magic-wormhole"           # Securely send files and directories from one computer to another https://github.com/magic-wormhole/magic-wormhole
+brew "pam-reattach"             # PAM module for reattaching to the user's GUI (Aqua) session https://github.com/fabianishere/pam_reattach
 
 # Secret scanning — see docs/adr/0002-secret-scanning.md.
 # gitleaks is the always-on gate (global pre-commit hook + CI); trufflehog is
@@ -92,6 +114,11 @@ brew "duf"                      # Disk Usage/Free Utility https://github.com/mue
 brew "procs"                    # Modern replacement for ps written in Rust https://github.com/dalance/procs
 brew "progress"                 # Coreutils progress viewer https://github.com/Xfennec/progress
 brew "hyperfine"                # Command-line benchmarking tool https://github.com/sharkdp/hyperfine
+brew "btop"                     # Resource monitor. C++ version and continuation of bashtop and bpytop https://github.com/aristocratos/btop
+brew "macmon"                   # Sudoless performance monitoring for Apple Silicon processors https://github.com/vladkens/macmon
+brew "mole"                     # Deep clean and optimize your Mac https://mole.fit
+brew "lazyjournal"              # TUI for logs from journalctl, file system, Docker, Podman and Kubernetes pods https://github.com/Lifailon/lazyjournal
+cask "mac-performance-monitor"  # Menu bar performance monitor with recorded history and analytics https://macperformancemonitor.com/
 
 # Shell Enhancement & Documentation
 # Tools to enhance shell experience, provide documentation, and improve terminal output
@@ -102,14 +129,19 @@ brew "grc"                      # Generic Colouriser https://kassiopeia.juls.sav
 brew "zsh-autosuggestions"      # Fish-like autosuggestions for zsh (zsh/plugins.zsh sources it)
 brew "zsh-syntax-highlighting"  # Fish shell like syntax highlighting for zsh (zsh/plugins.zsh sources it)
 brew "sandertammesoo/formulae/zunit" # Unit testing framework for zsh https://zunit.xyz
+brew "shellspec"                # BDD unit testing framework for dash, bash, ksh, zsh and all POSIX shells https://shellspec.info/
+brew "gum"                      # Tool for glamorous shell scripts https://github.com/charmbracelet/gum
 
 # Terminal Workspace Management
 brew "herdr"                    # Terminal workspace manager for AI coding agents https://herdr.dev/
 cask "rex-app"                 # Rex terminal and multiplexer; includes the rex CLI and Rex Server https://www.superlogical.com/rex
 brew "worktrunk"                # Git worktree manager for parallel AI agent workflows https://worktrunk.dev
+cask "wezterm"                  # GPU-accelerated cross-platform terminal emulator and multiplexer https://wezterm.org/
+brew "ttyd"                     # Command-line tool for sharing terminal over the web https://tsl0922.github.io/ttyd/
 
 # Documentation & Help
 brew "cheat"                    # Create and view interactive cheat sheets for *nix commands https://github.com/cheat/cheat
+brew "navi"                     # Interactive cheatsheet tool for the command-line https://github.com/denisidoro/navi
 brew "tlrc"                     # Official tldr client written in Rust https://tldr.sh/tlrc
 brew "tuxedo"                   # Fast, keyboard-driven terminal UI for todo.txt https://github.com/webstonehq/tuxedo
 
@@ -120,19 +152,27 @@ brew "tuxedo"                   # Fast, keyboard-driven terminal UI for todo.txt
 # Version Control & Code Management
 # Git and version control tools - essential for software development
 brew "git"                      # Distributed revision control system https://git-scm.com
-brew "git-flow"                 # Extensions to follow Vincent Driessen's branching model https://github.com/nvie/gitflow
 brew "lazygit"                  # Simple terminal UI for git commands https://github.com/jesseduffield/lazygit/
 brew "delta"                    # Syntax-highlighting pager for git, diff, and grep output https://github.com/dandavison/delta
 brew "hunk"                     # Review-first terminal diff viewer for agent-authored changesets https://github.com/modem-dev/hunk
-# brew "gh"                     # GitHub command-line tool https://cli.github.com/
+brew "tuicr"                    # Code review TUI with vim keybindings https://tuicr.dev/
+brew "crit"                     # Your feedback loop with the agent: review plans and code locally https://crit.md/
+brew "git-filter-repo"          # Quickly rewrite git repository history https://github.com/newren/git-filter-repo
+brew "avivsinai/tap/bitbucket-cli" # CLI for Bitbucket Cloud - manage repos, PRs, and pipelines from the terminal https://github.com/avivsinai/bitbucket-cli
+brew "gh"                       # GitHub command-line tool https://cli.github.com/
 
 # Data Processing & DevOps Tools
 # JSON processing, data manipulation, and automation tools
 brew "jq"                       # Lightweight and flexible command-line JSON processor https://jqlang.github.io/jq/
 brew "jqp"                      # JSON query tool https://github.com/noahgorstein/jqp
+brew "fx"                       # Terminal JSON viewer https://fx.wtf
+brew "csvlens"                  # Command-line csv viewer https://github.com/YS-L/csvlens
+brew "duckdb"                   # Embeddable SQL OLAP Database Management System https://www.duckdb.org
+brew "graphviz"                 # Graph visualization software from AT&T and Bell Labs https://graphviz.org/
 brew "harlequin"                # SQL IDE for the terminal https://harlequin.sh
-# brew "ansible"                # Automate deployment, configuration, and upgrading https://www.ansible.com/
-# brew "fabric-ai"              # Open-source framework for augmenting humans using AI. It provides a modular system for solving specific problems using a crowdsourced set of AI prompts that can be used anywhere. https://github.com/danielmiessler/fabric
+brew "ansible"                  # Automate deployment, configuration, and upgrading https://www.ansible.com/
+brew "ansible-lint"             # Checks ansible playbooks for practices and behaviour https://docs.ansible.com/projects/lint/
+brew "fabric-ai"                # Open-source framework for augmenting humans using AI. It provides a modular system for solving specific problems using a crowdsourced set of AI prompts that can be used anywhere. https://github.com/danielmiessler/fabric
 
 # Programming Languages & Runtime Management
 # All language runtimes (node, python, go, ...) are owned by mise — see
@@ -152,12 +192,20 @@ brew "harlequin"                # SQL IDE for the terminal https://harlequin.sh
 # brew "nvm"                    # Manage multiple Node.js versions https://github.com/nvm-sh/nvm
 # brew "npm"                    # Package manager for Node.js (included with Node.js)
 # brew "yarn"                   # JavaScript package manager https://yarnpkg.com/
+brew "pnpm"                     # Fast, disk space efficient package manager https://pnpm.io/
 
 # Java Development
 # brew "jenv"                   # Manage your Java environment https://github.com/jenv/jenv
 
 # Ruby Development
+# brew "ruby"                   # Owned by mise — do not re-enable https://www.ruby-lang.org/
 # brew "rbenv"                  # Ruby version manager https://rbenv.org
+
+# PHP Development
+# Exception to the mise rule: mise compiles PHP from source and has no composer.
+brew "php"                      # General-purpose scripting language https://www.php.net/
+brew "composer"                 # Dependency Manager for PHP https://getcomposer.org/
+brew "phpunit"                  # Programmer-oriented testing framework for PHP https://phpunit.de
 
 # Code Editors & IDEs
 # Text editors and integrated development environments
@@ -169,6 +217,8 @@ cask "visual-studio-code"       # Open-source code editor https://code.visualstu
 # Development Utilities & Tools
 # Development utilities, API testing, and code formatting tools  
 cask "insomnia"                 # HTTP and GraphQL Client https://insomnia.rest/
+brew "hurl"                     # Run and Test HTTP Requests with plain text and curl https://hurl.dev
+brew "lazymake"                 # Modern TUI for Makefiles https://lazymake.vercel.app/
 # brew "uncrustify"             # Source code beautifier https://uncrustify.sourceforge.net/
 # cask "ngrok"                  # Secure introspectable tunnels to localhost https://ngrok.com/
 # brew "asciinema"              # Record and share terminal sessions https://asciinema.org/
@@ -176,23 +226,28 @@ cask "insomnia"                 # HTTP and GraphQL Client https://insomnia.rest/
 
 # Container & Virtualization Tools
 # Docker management and containerization tools
-# brew "docker"                 # Pack, ship and run any application as a lightweight container https://www.docker.com/
-# brew "lazydocker"             # Lazier way to manage everything docker https://github.com/jesseduffield/lazydocker
-# brew "docker-compose"         # Define and run multi-container applications with Docker https://docs.docker.com/compose/
+brew "docker"                   # Pack, ship and run any application as a lightweight container https://www.docker.com/
+brew "lazydocker"               # Lazier way to manage everything docker https://github.com/jesseduffield/lazydocker
+brew "docker-compose"           # Define and run multi-container applications with Docker https://docs.docker.com/compose/
+cask "docker-desktop"           # App to build and share containerised applications and microservices https://www.docker.com/products/docker-desktop
 
 # Database & Data Tools
 # Database management, clients, and data storage tools
-cask "dbeaver-community"        # Universal database tool and SQL client https://dbeaver.io/
 # brew "postgresql"             # Object-relational database system https://www.postgresql.org/
 
 # System Libraries & Infrastructure
 # System libraries, SSH management, and infrastructure tools
 brew "lazyssh"                  # Terminal-based SSH manager https://github.com/Adembc/lazyssh
+brew "skm"                      # Simple and powerful SSH keys manager https://timothyye.github.io/skm
+brew "awscli"                   # Official Amazon AWS command-line interface https://aws.amazon.com/cli/
+cask "session-manager-plugin"   # Plugin for AWS CLI to start and end sessions that connect to managed instances https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html
+cask "gcloud-cli"               # Set of tools to manage resources and applications hosted on Google Cloud https://cloud.google.com/cli/
 # brew "libgit2"                # C library of Git core methods that is re-entrant and linkable https://libgit2.org/
 # brew "openssl"                # Cryptography and SSL/TLS Toolkit https://openssl-library.org
 
 # Mobile & Embedded Development
 # iOS development and embedded systems tools
+cask "android-platform-tools"   # Android SDK component https://developer.android.com/tools/releases/platform-tools
 # brew "cocoapods"              # Dependency manager for Cocoa projects https://cocoapods.org/
 # cask "xcode"                  # Apple's integrated development environment https://developer.apple.com/xcode/
 # brew "gcc-arm-embedded"       # Pre-built GNU bare-metal toolchain for 32-bit Arm processors https://developer.arm.com/Tools%20and%20Software/GNU%20Toolchain
@@ -213,6 +268,8 @@ cask "font-meslo-lg-nerd-font" # Meslo LG font with Nerd Font glyphs
 cask "font-symbols-only-nerd-font" # Nerd Font with only symbols and icons
 cask "font-terminess-ttf-nerd-font" # Terminess Mono TTF font with Nerd Font glyphs
 cask "font-3270-nerd-font"     # 3270 font with Nerd Font glyphs
+cask "font-noto-sans-symbols-2" # Supplementary Noto font for pictographs, dingbats and other Unicode symbols https://fonts.google.com/specimen/Noto+Sans+Symbols+2
+cask "font-sketchybar-app-font" # Application icon font for SketchyBar https://github.com/kvndrsslr/sketchybar-app-font
 cask "font-sf-pro"              # San Francisco Pro font family https://developer.apple.com/fonts/
 cask "sf-symbols"               # Tool that provides consistent, highly configurable symbols for apps https://developer.apple.com/design/human-interface-guidelines/sf-symbols/overview/
 
@@ -225,6 +282,7 @@ cask "sf-symbols"               # Tool that provides consistent, highly configur
 brew "asmvik/formulae/yabai"       # A tiling window manager for macOS based on binary space partitioning https://github.com/asmvik/yabai
 brew "asmvik/formulae/skhd"        # Simple hotkey-daemon for macOS https://github.com/asmvik/skhd
 brew "felixkratz/formulae/sketchybar"   # Custom macOS statusbar with shell plugin, interaction and graph support https://github.com/FelixKratz/SketchyBar
+brew "felixkratz/formulae/borders" # A window border system for macOS https://github.com/FelixKratz/JankyBorders
 
 ######################
 ###### GUI Apps ######
@@ -236,7 +294,7 @@ cask "brave-browser"            # Web browser focusing on privacy https://brave.
 # Alternative browsers (uncomment as needed)
 # cask "microsoft-edge"         # Multi-platform web browser https://www.microsoft.com/edge
 # cask "firefox"                # Web browser https://www.mozilla.org/firefox/
-# cask "google-chrome"          # Web browser https://www.google.com/chrome/
+cask "google-chrome"            # Web browser https://www.google.com/chrome/
 
 # Communication & Collaboration
 # Team communication, messaging, and video conferencing tools
@@ -252,7 +310,7 @@ cask "spotify"                  # Music streaming service https://www.spotify.co
 cask "iina"                     # Free and open-source media player https://iina.io/
 # Alternative media & gaming applications
 # cask "vlc"                    # Multimedia player https://www.videolan.org/vlc/
-# cask "steam"                  # Video game digital distribution service https://store.steampowered.com/
+cask "steam"                    # Video game digital distribution service https://store.steampowered.com/
 
 # Security & Privacy
 # Password management and VPN tools for enhanced security
@@ -272,6 +330,15 @@ cask "alfred"                   # Application launcher and productivity software
 cask "notion"                   # App to write, plan, collaborate, and get organised https://www.notion.com/
 cask "airtable"                 # Spreadsheet-database hybrid cloud collaboration https://airtable.com/
 cask "loom"                     # Screen and video recording software https://www.loom.com/
+cask "linear"                   # App to manage software development and track bugs https://linear.app/
+cask "notion-calendar"          # Calendar for professionals and teams https://www.notion.com/product/calendar
+cask "notion-mail"              # Email client integrated with Notion workspace https://www.notion.com/product/mail
+cask "antinote"                 # Temporary notes with calculations and extensible features https://antinote.io/
+cask "activitywatch"            # Time tracker https://activitywatch.net/
+cask "yogurt"                   # Meeting recorder, transcriber and note taker https://yogurt.so/
+cask "calibre"                  # E-books management software https://calibre-ebook.com/
+cask "basictex"                 # Compact TeX distribution as alternative to the full TeX Live / MacTeX https://www.tug.org/mactex/morepackages.html
+brew "gosupersimple/cli/supersimple" # CLI tool for Supersimple configuration management https://github.com/gosupersimple/supersimple-cli
 # ArtCraft suite: agent-drivable CAD, spreadsheet and word processor (MCP + headless CLI) https://getartcraft.com/
 cask "artcraft-launcher"        # Installs/updates the Craft apps; Settings › AI agents routes MCP calls to open windows
 cask "gridcraft"                # Spreadsheet app (Excel clone)
@@ -286,12 +353,13 @@ brew "wordcraft-cli"            # Headless WordCraft: docx text, convert, render
 # macOS system enhancements and utility applications for improved workflow
 cask "warp"                     # Rust-based terminal https://www.warp.dev/
 cask "shottr"                   # Screenshot measurement and annotation tool https://shottr.cc/
-cask "hiddenbar"                # Utility to hide menu bar items https://github.com/dwarvesf/hidden/
 # cask "alt-tab"                  # Enable Windows-like alt-tab https://alt-tab-macos.netlify.app/ NOTE: Alt-tab is currently disabled. New DockDoor app (https://dockdoor.net/) looks promising as a replacement, but is currently in early access and has some stability issues.
 cask "dockdoor"                 # DockDoor is a new app that provides a customizable app switcher and window management experience for macOS https://dockdoor.net/
 cask "hyperkey"                 # Convert your caps lock key or any of your modifier keys to the hyper key https://hyperkey.app/
 cask "middleclick"                # MiddleClick is a tiny app that allows you to middle-click on your Macbook trackpad
-cask "xykong/tap/flux-markdown"  # Markdown previewer for macOS
+cask "hotkeyclash"              # Keyboard shortcut conflict detector https://hotkeyclash.com/
+cask "vorssaint"                # Menu bar toolkit with keep-awake, system monitor and volume mixer https://github.com/vorssaint/vorssaint-utils
+cask "macpacker"                # Archive manager https://macpacker.app/
 
 # Hardware & Peripherals
 # Hardware control and peripheral management software for specialized devices
@@ -304,19 +372,24 @@ cask "logi-options+"            # Software for Logitech devices https://www.logi
 # Cloud services and smart home management applications
 cask "google-drive"             # Client for the Google Drive storage service https://www.google.com/drive/
 cask "home-assistant"           # Companion app for Home Assistant home automation software https://companion.home-assistant.io/
+brew "homeassistant-cli"        # Command-line utility for Home Assistant https://github.com/home-assistant-ecosystem/home-assistant-cli
 
 # Design & Creative Tools
 # Design, prototyping, and creative applications for visual work
 # cask "figma"                  # Collaborative team software https://www.figma.com/
+cask "orcaslicer"               # G-code generator for 3D printers https://github.com/OrcaSlicer/OrcaSlicer
+cask "sweet-home3d"             # Interior design application https://www.sweethome3d.com/
 
 # Virtualization & System Tools
 # Virtual machines and advanced system utilities for development and testing
 # cask "parallels"              # Desktop virtualization software https://www.parallels.com/products/desktop/
+cask "crossover"                # Tool to run Windows software https://www.codeweavers.com/products/crossover-mac/
+cask "crystalfetch"             # UI for creating Windows installer ISO from UUPDump https://github.com/TuringSoftware/CrystalFetch
 
 # Network & File Sharing
 # Advanced networking and file sharing applications
-# brew "openvpn"                # Open-source VPN solution https://openvpn.net/
-# cask "transmission"           # Open-source BitTorrent client https://transmissionbt.com/
+brew "openvpn"                  # Open-source VPN solution https://openvpn.net/
+cask "transmission"             # Open-source BitTorrent client https://transmissionbt.com/
 
 #########################
 #### Mac App Store ####
@@ -327,8 +400,16 @@ mas "DigiDoc4 Client", id: 1370791134           # Digital signing and encryption
 mas "Web eID", id: 1576665083                   # Electronic ID authentication
 mas "1Password for Safari", id: 1569813296      # Safari browser extension for 1Password
 mas "Timer RH", id: 929960914                   # Simple and elegant timer application
-# mas "Numbers", id: 409203825                    # Apple's spreadsheet application
-# mas "Parcel", id: 639968404                     # Package tracking application
+mas "Numbers", id: 409203825                    # Apple's spreadsheet application
+mas "Parcel", id: 639968404                     # Package tracking application
+mas "CADReader", id: 1484905765
+mas "GarageBand", id: 682658836
+mas "Keynote", id: 409183694
+mas "Pages", id: 409201541
+mas "Prefab", id: 6758208322
+mas "Prime Video", id: 545519333
+mas "Velja", id: 1607635845
+mas "Xcode", id: 497799835
 # Additional MAS applications
 # mas "Gemini 2", id: 1090488118                # Duplicate file finder
 
@@ -341,17 +422,27 @@ mas "Timer RH", id: 929960914                   # Simple and elegant timer appli
 
 # AI Assistant Tools
 cask "claude"                   # Anthropic's Claude AI assistant desktop application
-cask "claude-code"              # Claude AI for coding and development tasks
+cask "claude-code@latest"       # Claude AI for coding and development tasks
 cask "codex"                    # AI-powered code completion and generation tool
-brew "gemini-cli"               # Command-line interface for Google Gemini AI
 brew "opencode"                 # AI-powered code analysis and generation tool
+cask "t3-code"                  # Minimal GUI for AI code agents https://t3.codes/
+brew "abtop"                    # Terminal monitor for AI coding agent sessions https://github.com/graykode/abtop
+brew "splitrail"                # Real-time token usage tracker and cost monitor for CLI coding agents https://splitrail.dev/
+brew "ctx7"                     # Manage AI coding skills and documentation context https://context7.com
+brew "mcpm"                     # Open source, community-driven MCP server and client manager https://mcpm.sh/
+brew "mcp-atlassian"            # MCP server for Atlassian tools (Confluence, Jira) https://github.com/sooperset/mcp-atlassian
+brew "n8n-mcp"                  # MCP for Claude Desktop, Claude Code, Windsurf, Cursor to build n8n workflows https://www.n8n-mcp.com/
+brew "notion-mcp-server"        # MCP Server for Notion https://github.com/makenotion/notion-mcp-server
+brew "slack-mcp-server"         # Powerful MCP Slack Server with multiple transports and smart history fetch logic https://github.com/korotovsky/slack-mcp-server
 # brew "ata"                    # ChatGPT in the terminal https://github.com/transformrs/ata
 
 # Utility Tools
-# brew "mailsy"                 # Quickly generate a temporary email address https://github.com/BalliAsghar/Mailsy
+brew "mailsy"                   # Quickly generate a temporary email address https://github.com/BalliAsghar/Mailsy
 
 # Entertainment & Games
 # brew "c2048"                  # Console version of 2048 https://github.com/mevdschee/2048.c
+brew "cmatrix"                  # Console Matrix https://github.com/abishekvashok/cmatrix/
+brew "cowsay"                   # Apjanke's fork of the classic cowsay project https://cowsay.diamonds
 
 # Media Tools
 # brew "youtubedr"              # Download Youtube Video in Golang https://github.com/kkdai/youtube

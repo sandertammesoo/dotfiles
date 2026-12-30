@@ -387,7 +387,6 @@ cask "sweet-home3d"             # Interior design application https://www.sweeth
 # Virtualization & System Tools
 # Virtual machines and advanced system utilities for development and testing
 # cask "parallels"              # Desktop virtualization software https://www.parallels.com/products/desktop/
-cask "crossover"                # Tool to run Windows software https://www.codeweavers.com/products/crossover-mac/
 cask "crystalfetch"             # UI for creating Windows installer ISO from UUPDump https://github.com/TuringSoftware/CrystalFetch
 
 # Network & File Sharing

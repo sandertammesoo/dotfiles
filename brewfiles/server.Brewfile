@@ -38,6 +38,9 @@ brew "gitleaks"                 # Detect hardcoded secrets in git repos — the 
 brew "lazygit"                  # Simple terminal UI for git commands https://github.com/jesseduffield/lazygit/
 brew "delta"                    # Syntax-highlighting pager for git, diff, and grep output https://github.com/dandavison/delta
 
+# Dotfiles tests — `shellspec` in the dotfiles clone
+brew "shellspec"                # BDD unit testing framework for dash, bash, ksh, zsh and all POSIX shells https://shellspec.info/
+
 # Sessions — a session survives a dropped SSH connection
 brew "herdr"                    # Terminal workspace manager for AI coding agents https://herdr.dev/
 cask "rex-app"                 # Rex terminal and multiplexer; includes the rex CLI and Rex Server https://www.superlogical.com/rex

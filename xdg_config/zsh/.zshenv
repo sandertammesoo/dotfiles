@@ -112,6 +112,13 @@ if [[ -z "$SHELLSPEC_SPECDIR" && -z "$SHELLSPEC_ROOT" && ! "$0" =~ "shellspec" ]
     add_to PATH "$p"
   done
 
+  # A login shell reads /etc/zprofile next. On macOS it runs path_helper,
+  # which puts /usr/bin and the other /etc/paths directories before the
+  # directories above. Keep this order so that .zprofile can put it back.
+  if [[ -o login ]]; then
+    typeset -ga _zshenv_path=("${path[@]}")
+  fi
+
   # Add directories to MANPATH (ensure no duplicates)
   manpaths=(
     "/usr/local/git/man"

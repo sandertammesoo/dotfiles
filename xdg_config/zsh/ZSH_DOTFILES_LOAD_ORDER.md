@@ -17,4 +17,5 @@ Zsh follows a specific order when loading configuration files. These files contr
 
 - **Login shells** load `.zprofile` and `.zlogin`, but **non-login interactive shells** only load `.zshrc`.
 - **Non-interactive shells** (e.g., scripts) typically only load `.zshenv`.
+- On macOS, `/etc/zprofile` runs `path_helper`, which moves `/usr/bin` and the other `/etc/paths` directories to the front of `PATH`. `.zshenv` keeps its `PATH` order in `_zshenv_path` and `.zprofile` puts it back, so `zsh -lc` finds the mise shims and Homebrew first. `spec/zsh/login_path_spec.sh` checks this.
 - **`ZDOTDIR`** defaults to the user's home directory (`$HOME`), meaning dotfiles are usually found in `~/.zshenv`, `~/.zshrc`, etc.
